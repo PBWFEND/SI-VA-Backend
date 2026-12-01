@@ -3,7 +3,7 @@
 **Nama:** Winda Nurhidayah  
 **NIM:** 240160221047  
 **Kelas:** SI-VA  
-**Mata Kuliah:** Backend 
+**Mata Kuliah:** Backend
 
 ## 1. Deskripsi Proyek
 
@@ -25,14 +25,8 @@ Aplikasi dibuat menggunakan Express.js sebagai backend dan Prisma ORM dengan dat
 ```text
 Pertemuan-8-UTS/
 │
-├── generated/
-│   └── prisma/
-│
-├── node_modules/
-│
 ├── prisma/
 │   ├── migrations/
-│   ├── dev.db
 │   └── schema.prisma
 │
 ├── Screenshot/
@@ -53,31 +47,30 @@ Pertemuan-8-UTS/
 │   └── service/
 │       └── buku.service.ts
 │
-├── .env
+├── .env.example
 ├── .gitignore
 ├── app.ts
 ├── client.ts
 ├── package-lock.json
 ├── package.json
 ├── prisma7.config.ts
-├── server.ts
-└── README.md
+├── README.md
+└── server.ts
+
 ```
 
 ## 4. Penjelasan Struktur Folder
 
 | File/Folder | Keterangan |
 |---|---|
-| `generated/prisma/` | Berisi Prisma Client yang dihasilkan dari schema Prisma. |
-| `node_modules/` | Berisi package atau library proyek. |
 | `prisma/migrations/` | Menyimpan riwayat perubahan struktur database. |
-| `prisma/dev.db` | File database SQLite. |
 | `prisma/schema.prisma` | Mendefinisikan model atau struktur tabel database. |
 | `src/controller/` | Mengatur proses permintaan dan respons pengguna. |
 | `src/routes/` | Mengatur alamat endpoint API. |
 | `src/service/` | Mengatur proses pengolahan data melalui Prisma. |
 | `Screenshot/` | Menyimpan bukti hasil pengujian API menggunakan Postman. |
-| `.env` | Menyimpan konfigurasi lingkungan. |
+| `.env.example` | Contoh konfigurasi lingkungan yang digunakan proyek. |
+| `.gitignore` | Mengatur file dan folder yang tidak perlu dimasukkan ke Git. |
 | `app.ts` | Mengatur middleware, routes, dan error handler. |
 | `client.ts` | Menghubungkan aplikasi dengan database menggunakan Prisma Client. |
 | `server.ts` | Menjalankan server aplikasi. |
@@ -158,13 +151,13 @@ npm install
 ### B. Menjalankan Migration
 
 ```bash
-npx prisma migrate dev
+npm run prisma:migrate
 ```
 
 ### C. Generate Prisma Client
 
 ```bash
-npx prisma generate
+npm run prisma:generate
 ```
 
 ### D. Menjalankan Server
@@ -192,7 +185,7 @@ Pengujian dilakukan menggunakan aplikasi Postman untuk memastikan setiap endpoin
 - Method: `GET`
 - URL: `http://localhost:3010/`
 
-Hasil yang diharapkan:
+Hasil pengujian menampilkan pesan bahwa API Perpustakaan berhasil dijalankan.
 
 ```json
 {
@@ -205,7 +198,7 @@ Hasil yang diharapkan:
 - Method: `GET`
 - URL: `http://localhost:3010/health`
 
-Hasil yang diharapkan:
+Hasil pengujian menunjukkan status server dalam keadaan OK.
 
 ```json
 {
@@ -228,21 +221,21 @@ Hasil yang diharapkan:
 }
 ```
 
-Hasil yang diharapkan: status `201 Created` dan data buku berhasil ditambahkan.
+Hasil pengujian menunjukkan data buku berhasil ditambahkan dengan status `201 Created`.
 
 ### 4. GET Seluruh Buku
 
 - Method: `GET`
 - URL: `http://localhost:3010/buku`
 
-Hasil yang diharapkan: menampilkan seluruh data buku yang tersimpan di database.
+Hasil pengujian menampilkan seluruh data buku yang tersimpan di database.
 
 ### 5. GET Detail Buku
 
 - Method: `GET`
 - URL: `http://localhost:3010/buku/1`
 
-Hasil yang diharapkan: menampilkan detail buku berdasarkan ID.
+Hasil pengujian menampilkan detail buku berdasarkan ID.
 
 ### 6. PATCH Mengubah Buku
 
@@ -256,23 +249,135 @@ Hasil yang diharapkan: menampilkan detail buku berdasarkan ID.
 }
 ```
 
-Hasil yang diharapkan: status `200 OK` dan stok buku berubah menjadi 15.
+Hasil pengujian menunjukkan stok buku berhasil diperbarui menjadi 15 dengan status `200 OK`.
 
 ### 7. DELETE Menghapus Buku
 
 - Method: `DELETE`
 - URL: `http://localhost:3010/buku/1`
 
-Hasil yang diharapkan: status `204 No Content` dan data buku berhasil dihapus.
+Hasil pengujian menunjukkan data buku berhasil dihapus dengan status `204 No Content`.
 
 ### 8. GET Setelah Penghapusan
 
 - Method: `GET`
 - URL: `http://localhost:3010/buku`
 
-Hasil yang diharapkan: data buku yang sebelumnya dihapus tidak lagi ditampilkan.
+Setelah proses penghapusan dilakukan, hasil pengujian menunjukkan bahwa data buku yang sebelumnya dihapus sudah tidak ditampilkan lagi.
 
-## 12. Dokumentasi Screenshot Pengujian
+## 12. Pengujian API Menggunakan cURL
+
+Selain menggunakan Postman, pengujian API juga dilakukan menggunakan perintah cURL melalui terminal PowerShell.
+
+### 1. GET Halaman Utama
+
+Perintah:
+
+```powershell
+curl.exe http://localhost:3010/
+```
+
+Hasil:
+
+```json
+{
+  "pesan": "API Perpustakaan berhasil dijalankan"
+}
+```
+
+### 2. GET Health Check
+
+Perintah:
+
+```powershell
+curl.exe http://localhost:3010/health
+```
+
+Hasil:
+
+```json
+{
+  "status": "OK"
+}
+```
+
+### 3. GET Seluruh Buku
+
+Perintah:
+
+```powershell
+curl.exe http://localhost:3010/buku
+```
+
+Hasil setelah proses penghapusan:
+
+```json
+[]
+```
+
+### 4. POST Menambahkan Buku
+
+Perintah:
+
+```powershell
+curl.exe -X POST http://localhost:3010/buku -H "Content-Type: application/json" --data-raw '{"judul":"Belajar Pemrograman","penulis":"Winda","tahun":2024,"stok":10}'
+```
+
+Hasil:
+
+```json
+{
+  "id": 2,
+  "judul": "Belajar Pemrograman",
+  "penulis": "Winda",
+  "tahun": 2024,
+  "stok": 10
+}
+```
+
+Data buku berhasil ditambahkan dengan ID 2.
+
+### 5. GET Detail Buku
+
+Perintah:
+
+```powershell
+curl.exe http://localhost:3010/buku/2
+```
+
+Setelah data buku dihapus, hasil pengujian:
+
+```json
+{
+  "pesan": "Buku tidak ditemukan"
+}
+```
+
+### 6. PATCH Mengubah Buku
+
+Perintah:
+
+```powershell
+curl.exe -X PATCH http://localhost:3010/buku/2 -H "Content-Type: application/json" --data-raw '{"stok":15}'
+```
+
+Perintah ini digunakan untuk mengubah stok buku menjadi 15.
+
+### 7. DELETE Menghapus Buku
+
+Perintah:
+
+```powershell
+curl.exe -X DELETE http://localhost:3010/buku/2
+```
+
+Perintah ini digunakan untuk menghapus data buku berdasarkan ID 2.
+
+Setelah proses penghapusan dilakukan, hasil GET seluruh buku menunjukkan bahwa data sudah tidak tersedia lagi.
+
+Pengujian menggunakan cURL dilakukan untuk memeriksa fungsi setiap endpoint, mulai dari menampilkan data, menambahkan data, mengubah data, hingga menghapus data buku.
+
+## 13. Dokumentasi Screenshot Pengujian
 
 Screenshot berikut merupakan dokumentasi hasil pengujian API menggunakan Postman.
 
@@ -308,10 +413,10 @@ Screenshot berikut merupakan dokumentasi hasil pengujian API menggunakan Postman
 
 ![GET Setelah Delete](Screenshot/GET%20setelah%20delete%20buku.png)
 
-## 13. Kesimpulan
+## 14. Kesimpulan
 
 Berdasarkan Mini Project UTS yang telah dibuat, REST API Perpustakaan dikembangkan menggunakan Express.js, TypeScript, Prisma ORM, dan SQLite.
 
 Aplikasi memiliki fitur CRUD untuk mengelola data buku serta menggunakan struktur berlapis yang memisahkan routes, controller, dan service. Selain itu, terdapat validasi input, penggunaan status HTTP, serta middleware untuk menangani endpoint yang tidak ditemukan dan kesalahan pada server.
 
-Pengujian menggunakan Postman dilakukan untuk memastikan setiap endpoint dapat menjalankan fungsinya sesuai kebutuhan.
+Pengujian menggunakan Postman dan cURL dilakukan untuk memastikan setiap endpoint dapat menjalankan fungsinya sesuai kebutuhan.
