@@ -1,4 +1,3 @@
-
 {
   "name": "pertemuan-8-uts",
   "version": "1.0.0",
@@ -12,7 +11,7 @@
     "prisma:migrate": "prisma migrate dev"
   },
   "keywords": [],
-  "author": "",
+  "author": "Winda Nurhidayah",
   "license": "ISC",
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
