@@ -1,0 +1,8 @@
+node_modules/
+.env
+prisma/dev.db
+prisma/generated/
+generated/
+.agents/
+.claude/
+.windsurf/
