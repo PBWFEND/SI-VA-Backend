@@ -1,0 +1,451 @@
+{
+  "info": {
+    "_postman_id": "a903b214-2026-4d16-9f22-240160221003",
+    "name": "UAS — Sistem Informasi Perpustakaan (SI-VA Backend)",
+    "description": "Koleksi Postman lengkap untuk Final Project UAS Sistem Informasi Perpustakaan (Alya Ayu Meysha — 240160221003): kesehatan sistem, autentikasi demo dosen/staf/mahasiswa, buku (ISBN), anggota, peminjaman, dan pengembalian sebagian/penuh.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Kesehatan & Kontrak",
+      "item": [
+        {
+          "name": "GET /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan header X-Request-Id ada', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().success).to.be.true;",
+                  "  pm.expect(pm.response.headers.get('X-Request-Id')).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "GET /ready",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/ready", "host": ["{{baseUrl}}"], "path": ["ready"] }
+          }
+        },
+        {
+          "name": "GET /openapi.json",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/openapi.json", "host": ["{{baseUrl}}"], "path": ["openapi.json"] }
+          }
+        },
+        {
+          "name": "GET /tidak-ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404 NOT_FOUND dan requestId sama dengan header', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.false;",
+                  "  pm.expect(body.code).to.eql('NOT_FOUND');",
+                  "  pm.expect(body.requestId).to.eql(pm.response.headers.get('X-Request-Id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/tidak-ada", "host": ["{{baseUrl}}"], "path": ["tidak-ada"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autentikasi Demo (Seed)",
+      "item": [
+        {
+          "name": "Login Dosen (POST /auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login dosen berhasil dan tokenDosen disimpan sementara', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  pm.expect(body.data.role).to.eql('dosen');",
+                  "  pm.environment.set('tokenDosen', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dosen@perpustakaan.test\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Staf (POST /auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login staf berhasil dan tokenStaf disimpan sementara', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  pm.expect(body.data.role).to.eql('staf');",
+                  "  pm.environment.set('tokenStaf', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staf@perpustakaan.test\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Mahasiswa (POST /auth/login)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('login mahasiswa berhasil dan tokenMahasiswa disimpan sementara', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  pm.expect(body.data.role).to.eql('mahasiswa');",
+                  "  pm.environment.set('tokenMahasiswa', body.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mahasiswa@perpustakaan.test\",\n  \"password\": \"{{demoPassword}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "GET /protected/me — tanpa token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401 UNAUTHORIZED', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/protected/me", "host": ["{{baseUrl}}"], "path": ["protected", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Buku & Anggota",
+      "item": [
+        {
+          "name": "Daftar Buku (GET /buku)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan menyimpan bukuId pertama', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  if (Array.isArray(body.data) && body.data.length > 0) {",
+                  "    pm.environment.set('bukuId', String(body.data[0].id));",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/buku", "host": ["{{baseUrl}}"], "path": ["buku"] }
+          }
+        },
+        {
+          "name": "Detail Buku (GET /buku/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 detail buku dengan isbn', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.isbn).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/buku/{{bukuId}}", "host": ["{{baseUrl}}"], "path": ["buku", "{{bukuId}}"] }
+          }
+        },
+        {
+          "name": "Daftar Anggota (GET /anggota)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan menyimpan anggotaId pertama', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  if (Array.isArray(body.data) && body.data.length > 0) {",
+                  "    pm.environment.set('anggotaId', String(body.data[0].id));",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenStaf}}" }],
+            "url": { "raw": "{{baseUrl}}/anggota", "host": ["{{baseUrl}}"], "path": ["anggota"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Peminjaman & Pengembalian",
+      "item": [
+        {
+          "name": "Membuat Peminjaman (POST /peminjaman)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201 dan menyimpan peminjamanId', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.success).to.be.true;",
+                  "  pm.expect(body.data.status).to.eql('DIPINJAM');",
+                  "  pm.environment.set('peminjamanId', String(body.data.id));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenStaf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anggotaId\": {{anggotaId}},\n  \"tanggalPinjam\": \"2026-12-14T10:00:00.000Z\",\n  \"tanggalJatuhTempo\": \"2026-12-21T00:00:00.000Z\",\n  \"catatan\": \"Uji koleksi Postman UAS\",\n  \"detail\": [\n    {\n      \"bukuId\": {{bukuId}},\n      \"jumlah\": 2\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/peminjaman", "host": ["{{baseUrl}}"], "path": ["peminjaman"] }
+          }
+        },
+        {
+          "name": "Daftar Peminjaman (GET /peminjaman)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 daftar peminjaman', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().success).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenStaf}}" }],
+            "url": { "raw": "{{baseUrl}}/peminjaman", "host": ["{{baseUrl}}"], "path": ["peminjaman"] }
+          }
+        },
+        {
+          "name": "Detail Peminjaman (GET /peminjaman/:id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 detail peminjaman', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.id).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenStaf}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/peminjaman/{{peminjamanId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["peminjaman", "{{peminjamanId}}"]
+            }
+          }
+        },
+        {
+          "name": "Pengembalian Sebagian (POST /peminjaman/:id/pengembalian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201 dan status peminjaman SEBAGIAN_DIKEMBALIKAN', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.peminjaman.status).to.eql('SEBAGIAN_DIKEMBALIKAN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenStaf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggalKembali\": \"2026-12-15T10:00:00.000Z\",\n  \"catatan\": \"Pengembalian sebagian Postman\",\n  \"detail\": [\n    {\n      \"bukuId\": {{bukuId}},\n      \"jumlah\": 1\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/peminjaman/{{peminjamanId}}/pengembalian",
+              "host": ["{{baseUrl}}"],
+              "path": ["peminjaman", "{{peminjamanId}}", "pengembalian"]
+            }
+          }
+        },
+        {
+          "name": "Pengembalian Penuh Sisa Buku (POST /peminjaman/:id/pengembalian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201 dan status peminjaman SELESAI', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data.peminjaman.status).to.eql('SELESAI');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{tokenStaf}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tanggalKembali\": \"2026-12-16T10:00:00.000Z\",\n  \"catatan\": \"Pelunasan sisa pinjaman Postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/peminjaman/{{peminjamanId}}/pengembalian",
+              "host": ["{{baseUrl}}"],
+              "path": ["peminjaman", "{{peminjamanId}}", "pengembalian"]
+            }
+          }
+        },
+        {
+          "name": "Daftar Pengembalian (GET /pengembalian)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 daftar riwayat pengembalian', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().success).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenStaf}}" }],
+            "url": { "raw": "{{baseUrl}}/pengembalian", "host": ["{{baseUrl}}"], "path": ["pengembalian"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3015", "type": "string" },
+    { "key": "demoPassword", "value": "PerpustakaanDemo123!", "type": "string" },
+    { "key": "tokenDosen", "value": "", "type": "string" },
+    { "key": "tokenStaf", "value": "", "type": "string" },
+    { "key": "tokenMahasiswa", "value": "", "type": "string" },
+    { "key": "peminjamanId", "value": "1", "type": "string" },
+    { "key": "anggotaId", "value": "1", "type": "string" },
+    { "key": "bukuId", "value": "1", "type": "string" }
+  ]
+}

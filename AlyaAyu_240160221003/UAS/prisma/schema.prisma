@@ -1,0 +1,112 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "./generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum StatusPeminjaman {
+  DIPINJAM
+  SEBAGIAN_DIKEMBALIKAN
+  SELESAI
+}
+
+model Buku {
+  id               Int                @id @default(autoincrement())
+  isbn             String             @unique
+  judul            String
+  penulis          String
+  tahun            Int
+  stok             Int
+  detailPeminjaman DetailPeminjaman[]
+}
+
+model Anggota {
+  id         Int          @id @default(autoincrement())
+  nama       String
+  nim        String       @unique
+  jurusan    String
+  penggunaId Int?         @unique
+  pengguna   Pengguna?    @relation(fields: [penggunaId], references: [id], onDelete: SetNull)
+  peminjaman Peminjaman[]
+}
+
+model Pengguna {
+  id                   Int            @id @default(autoincrement())
+  nama                 String
+  email                String         @unique
+  passwordHash         String
+  role                 String         @default("mahasiswa")
+  createdAt            DateTime       @default(now())
+  anggota              Anggota?
+  peminjamanDicatat    Peminjaman[]   @relation("PencatatPeminjaman")
+  pengembalianDiproses Pengembalian[] @relation("PencatatPengembalian")
+
+  @@map("pengguna")
+}
+
+model Peminjaman {
+  id                Int                @id @default(autoincrement())
+  kodeTransaksi     String             @unique
+  anggotaId         Int
+  penggunaId        Int
+  tanggalPinjam     DateTime           @default(now())
+  tanggalJatuhTempo DateTime
+  tanggalSelesai    DateTime?
+  status            StatusPeminjaman   @default(DIPINJAM)
+  catatan           String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  anggota           Anggota            @relation(fields: [anggotaId], references: [id], onDelete: Restrict)
+  pengguna          Pengguna           @relation("PencatatPeminjaman", fields: [penggunaId], references: [id], onDelete: Restrict)
+  detail            DetailPeminjaman[]
+  pengembalian      Pengembalian[]
+
+  @@map("peminjaman")
+}
+
+model DetailPeminjaman {
+  id                 Int                  @id @default(autoincrement())
+  peminjamanId       Int
+  bukuId             Int
+  judulBuku          String
+  isbnBuku           String
+  jumlah             Int
+  jumlahDikembalikan Int                  @default(0)
+  peminjaman         Peminjaman           @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  buku               Buku                 @relation(fields: [bukuId], references: [id], onDelete: Restrict)
+  detailPengembalian DetailPengembalian[]
+
+  @@unique([peminjamanId, bukuId])
+  @@map("detail_peminjaman")
+}
+
+model Pengembalian {
+  id             Int                  @id @default(autoincrement())
+  peminjamanId   Int
+  penggunaId     Int
+  tanggalKembali DateTime             @default(now())
+  catatan        String?
+  createdAt      DateTime             @default(now())
+  peminjaman     Peminjaman           @relation(fields: [peminjamanId], references: [id], onDelete: Cascade)
+  pengguna       Pengguna             @relation("PencatatPengembalian", fields: [penggunaId], references: [id], onDelete: Restrict)
+  detail         DetailPengembalian[]
+
+  @@map("pengembalian")
+}
+
+model DetailPengembalian {
+  id                 Int              @id @default(autoincrement())
+  pengembalianId     Int
+  detailPeminjamanId Int
+  bukuId             Int
+  jumlahDikembalikan Int
+  pengembalian       Pengembalian     @relation(fields: [pengembalianId], references: [id], onDelete: Cascade)
+  detailPeminjaman   DetailPeminjaman @relation(fields: [detailPeminjamanId], references: [id], onDelete: Restrict)
+
+  @@unique([pengembalianId, detailPeminjamanId])
+  @@map("detail_pengembalian")
+}
