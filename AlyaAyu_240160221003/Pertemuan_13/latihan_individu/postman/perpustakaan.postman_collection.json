@@ -1,0 +1,450 @@
+{
+  "info": {
+    "_postman_id": "7f6c1a20-5d34-4b18-9a2f-3c8e0d41b901",
+    "name": "Pertemuan 13 — Testing REST API",
+    "description": "Koleksi request untuk API buku Pertemuan 13. Jalankan server demonstrasi pada port 3013 sebelum memakai koleksi ini. Variabel judulUnik dibentuk saat request pembuatan data, sehingga koleksi dapat dijalankan berulang kali pada server yang sama.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Kesehatan",
+      "item": [
+        {
+          "name": "GET /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan operasi sukses', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('requestId sama dengan header X-Request-Id', function () {",
+                  "  const idHeader = pm.response.headers.get('X-Request-Id');",
+                  "  pm.expect(idHeader).to.be.a('string').and.not.empty;",
+                  "  pm.expect(pm.response.json().requestId).to.eql(idHeader);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Resource buku",
+      "item": [
+        {
+          "name": "POST /api/buku — buat data unik",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('judulUnik', 'Buku Uji ' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const isi = pm.response.json();",
+                  "",
+                  "pm.test('status 201 dan operasi sukses', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.expect(isi.success).to.be.true;",
+                  "  pm.expect(isi.message).to.eql('Buku dibuat');",
+                  "});",
+                  "",
+                  "pm.test('data buku sesuai masukan', function () {",
+                  "  pm.expect(isi.data.judul).to.eql(pm.collectionVariables.get('judulUnik'));",
+                  "  pm.expect(isi.data.penulis).to.eql('Robert Martin');",
+                  "  pm.expect(isi.data.stok).to.eql(5);",
+                  "});",
+                  "",
+                  "pm.test('requestId dikirim pada body dan header', function () {",
+                  "  const idHeader = pm.response.headers.get('X-Request-Id');",
+                  "  pm.expect(isi.requestId).to.eql(idHeader);",
+                  "});",
+                  "",
+                  "if (isi.data && isi.data.id !== undefined) {",
+                  "  pm.collectionVariables.set('idBuku', String(isi.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"{{judulUnik}}\",\n  \"penulis\": \"Robert Martin\",\n  \"stok\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/buku",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/buku — duplikat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409 dan kode CONFLICT', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "  pm.expect(pm.response.json().code).to.eql('CONFLICT');",
+                  "});",
+                  "",
+                  "pm.test('response menandakan kegagalan', function () {",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"{{judulUnik}}\",\n  \"penulis\": \"robert martin\",\n  \"stok\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/buku",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/buku — body tidak valid",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400 dan kode VALIDATION_ERROR', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});",
+                  "",
+                  "pm.test('details memuat dua kesalahan', function () {",
+                  "  pm.expect(pm.response.json().details).to.have.members(['judul wajib diisi', 'penulis wajib diisi']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"\",\n  \"penulis\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/buku",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/buku — JSON rusak",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400 untuk JSON rusak', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{broken",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/buku",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku — filter judul",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan data berupa array', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('judul hasil sesuai filter', function () {",
+                  "  const daftar = pm.response.json().data;",
+                  "  pm.expect(daftar.length).to.be.above(0);",
+                  "  pm.expect(daftar[0].judul).to.eql(pm.collectionVariables.get('judulUnik'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku?judul={{judulUnik}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"],
+              "query": [
+                { "key": "judul", "value": "{{judulUnik}}" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku — filter minStok",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan data berupa array', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('setiap buku memiliki stok minimal 3', function () {",
+                  "  pm.response.json().data.forEach(function (buku) {",
+                  "    pm.expect(buku.stok).to.be.at.least(3);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku?minStok=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"],
+              "query": [
+                { "key": "minStok", "value": "3" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku — minStok bukan bilangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400 untuk query tidak valid', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku?minStok=abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku"],
+              "query": [
+                { "key": "minStok", "value": "abc" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku/:id — detail",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200 dan id sesuai data yang dibuat', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('idBuku')));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku/{{idBuku}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku", "{{idBuku}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku/:id — tidak ditemukan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404 dan kode NOT_FOUND', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().code).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku/999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku", "999999"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/buku/:id — id bukan bilangan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400 untuk parameter id tidak valid', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/buku/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "buku", "abc"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Endpoint lain",
+      "item": [
+        {
+          "name": "GET /tidak-ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404 dengan bentuk error seragam', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().success).to.be.false;",
+                  "  pm.expect(pm.response.json().code).to.eql('NOT_FOUND');",
+                  "});",
+                  "",
+                  "pm.test('requestId tersedia pada response', function () {",
+                  "  pm.expect(pm.response.json().requestId).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tidak-ada",
+              "host": ["{{baseUrl}}"],
+              "path": ["tidak-ada"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3013", "type": "string" },
+    { "key": "judulUnik", "value": "", "type": "string" },
+    { "key": "idBuku", "value": "", "type": "string" }
+  ]
+}

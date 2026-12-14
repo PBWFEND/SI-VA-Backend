@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Database
+*.db
+
+# Generated Prisma files
+generated/
+
+# Agent and editor files
+.agents/
+.claude/
+.windsurf/
+skills-lock.json

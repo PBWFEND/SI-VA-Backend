@@ -1,0 +1,35 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Absensi {
+  id         Int      @id @default(autoincrement())
+  nim        String
+  nama       String
+  tanggal    DateTime
+  status     String
+  keterangan String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("absensi")
+}
+
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  nim          String?  @unique
+  email        String   @unique
+  passwordHash String
+  role         String   @default("mahasiswa")
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}
+
