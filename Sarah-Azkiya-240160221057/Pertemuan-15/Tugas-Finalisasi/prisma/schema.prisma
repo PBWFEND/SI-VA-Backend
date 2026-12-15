@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Buku {
+  id       Int     @id @default(autoincrement())
+  judul    String
+  penulis  String
+  penerbit String?
+  tahun    Int
+  stok     Int
+
+  @@unique([judul, penulis])
+}
+
+model Pengguna {
+  id           Int    @id @default(autoincrement())
+  nim          String @unique
+  nama         String
+  email        String @unique
+  passwordHash String @default("")
+  role         String @default("mahasiswa")
+}
