@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Buku {
+  id         Int          @id @default(autoincrement())
+  isbn       String       @unique
+  judul      String
+  penulis    String
+  penerbit   String?
+  tahun      Int
+  stok       Int
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  peminjaman Peminjaman[]
+}
+
+model Anggota {
+  id         Int          @id @default(autoincrement())
+  nim        String       @unique
+  nama       String
+  jurusan    String
+  email      String       @unique
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  peminjaman Peminjaman[]
+}
+
+model Pengguna {
+  id                 Int          @id @default(autoincrement())
+  nim                String       @unique
+  nama               String
+  email              String       @unique
+  passwordHash       String
+  role               String       @default("mahasiswa")
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  peminjamanDiproses Peminjaman[]
+}
+
+model Peminjaman {
+  id                Int       @id @default(autoincrement())
+  bukuId            Int
+  anggotaId         Int
+  petugasId         Int
+  jumlah            Int       @default(1)
+  status            String    @default("DIPINJAM")
+  tanggalPinjam     DateTime  @default(now())
+  tanggalJatuhTempo DateTime
+  tanggalKembali    DateTime?
+  createdAt         DateTime  @default(now())
+
+  buku    Buku     @relation(fields: [bukuId], references: [id], onDelete: Restrict)
+  anggota Anggota  @relation(fields: [anggotaId], references: [id], onDelete: Restrict)
+  petugas Pengguna @relation(fields: [petugasId], references: [id], onDelete: Restrict)
+}
