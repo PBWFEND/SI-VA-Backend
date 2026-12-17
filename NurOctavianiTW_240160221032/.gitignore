@@ -1,6 +1,8 @@
 # Postman
 .postman/
 postman/
+!Pertemuan13/tugas_test_suite/postman/
+!Pertemuan13/tugas_test_suite/postman/*.json
 
 # Node.js
 node_modules/
