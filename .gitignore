@@ -1,4 +1,17 @@
-__pycache__/
-REKAP-UTS-Pertemuan-08.md
-REKAP-TUGAS-IDENTIK-UTS.md
+# File sistem
 .DS_Store
+
+# Dependencies
+**/node_modules/
+
+# Environment
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build output
+**/dist/
+
+# Database
+**/*.db
+**/*.db-*
