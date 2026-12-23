@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Pengguna {
+  id           Int       @id @default(autoincrement())
+  nama         String
+  email        String    @unique
+  nim          String?   @unique
+  passwordHash String    @map("password_hash")
+  role         String    @default("anggota")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  absensiCatat Absensi[] @relation("PencatatAbsensi")
+
+  @@map("pengguna")
+}
+
+model Anggota {
+  id_anggota String    @id
+  nim        String    @unique
+  nama       String
+  jabatan    String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  absensi    Absensi[]
+
+  @@map("anggota")
+}
+
+model Absensi {
+  id_absensi    String    @id
+  id_anggota    String
+  kegiatan      String
+  tanggal       String
+  status        String
+  keterangan    String?
+  dicatatOlehId Int?      @map("dicatat_oleh_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  anggota     Anggota   @relation(fields: [id_anggota], references: [id_anggota], onDelete: Restrict, onUpdate: Cascade)
+  dicatatOleh Pengguna? @relation("PencatatAbsensi", fields: [dicatatOlehId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@map("absensi")
+}

@@ -1,0 +1,17 @@
+node_modules
+dist
+generated
+.env
+.env.*
+!.env.example
+.git
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.log
+tests
+coverage
+postman
+README.md
+client.ts
