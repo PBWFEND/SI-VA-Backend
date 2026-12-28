@@ -1,0 +1,27 @@
+{
+  "name": "prak-backend-pertemuan-06-ewarung",
+  "version": "1.0.0",
+  "description": "Tugas 4 Pertemuan 6 — Database dan ORM Prisma untuk REST API E-Warung Kampus (Eka Barreeq Ibrahim - 240160221010 - SI-VA)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types server.ts",
+    "dev": "node --watch --experimental-strip-types server.ts",
+    "latihan": "node --experimental-strip-types latihan.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^16.0.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.2",
+    "prisma": "^7.10.0",
+    "typescript": "^7.0.2"
+  }
+}
