@@ -1,0 +1,603 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sistem Informasi Akademik — Mahasiswa API",
+    "version": "1.0.0",
+    "description": "Kontrak OpenAPI 3.1.0 untuk mini project Kelompok 7 SI-VA (Sistem Informasi Akademik / Manajemen Data Mahasiswa) berdasarkan implementasi aktual Pertemuan 12 dan test suite Pertemuan 13."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3012",
+      "description": "Server lokal P12"
+    },
+    {
+      "url": "http://localhost:3014",
+      "description": "Server demo dokumentasi P14"
+    }
+  ],
+  "tags": [
+    { "name": "Sistem", "description": "Endpoint informasi dasar dan pemeriksaan kesehatan server" },
+    { "name": "Auth", "description": "Registrasi, login JWT, dan profil pengguna terautentikasi" },
+    { "name": "Mahasiswa", "description": "Operasi CRUD data mahasiswa (dilindungi JWT dan RBAC)" }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "getRoot",
+        "tags": ["Sistem"],
+        "summary": "Informasi dasar API",
+        "responses": {
+          "200": {
+            "description": "Informasi layanan berhasil diambil",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Pengenal unik request (UUID)",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsPesan" },
+                "example": {
+                  "success": true,
+                  "message": "REST API Ketahanan Operasional & Data Mahasiswa — Aldi Restu (240160221001)"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": ["Sistem"],
+        "summary": "Liveness probe — memastikan proses server hidup",
+        "responses": {
+          "200": {
+            "description": "Proses aplikasi hidup",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Pengenal unik request (UUID)",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsHealth" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "operationId": "getReady",
+        "tags": ["Sistem"],
+        "summary": "Readiness probe — memeriksa konfigurasi dan koneksi database",
+        "responses": {
+          "200": {
+            "description": "Instance siap menerima trafik",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsReady" }
+              }
+            }
+          },
+          "503": {
+            "description": "Instance belum siap menerima trafik",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsReady" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "postRegister",
+        "tags": ["Auth"],
+        "summary": "Mendaftarkan akun pengguna baru",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterInput" },
+              "example": {
+                "nim": "240160221001",
+                "nama": "Aldi Restu",
+                "email": "aldi.demo@example.com",
+                "password": "PasswordDemo123!",
+                "role": "MAHASISWA"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Pendaftaran akun berhasil",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsPengguna" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "409": { "$ref": "#/components/responses/ConflictError" },
+          "413": { "$ref": "#/components/responses/PayloadTooLargeError" },
+          "429": { "$ref": "#/components/responses/TooManyRequestsError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "postLogin",
+        "tags": ["Auth"],
+        "summary": "Autentikasi pengguna dan penerbitan access token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginInput" },
+              "example": {
+                "email": "aldi.demo@example.com",
+                "password": "PasswordDemo123!"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autentikasi berhasil",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsLogin" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "413": { "$ref": "#/components/responses/PayloadTooLargeError" },
+          "429": { "$ref": "#/components/responses/TooManyRequestsError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "getAuthMe",
+        "tags": ["Auth"],
+        "summary": "Mengambil profil pengguna dari JWT aktif",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Profil pengguna terautentikasi",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsProfilToken" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/mahasiswa": {
+      "get": {
+        "operationId": "listMahasiswa",
+        "tags": ["Mahasiswa"],
+        "summary": "Mengambil daftar mahasiswa (alias: /mahasiswa)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian nama, NIM, atau prodi (maksimal 100 karakter)",
+            "schema": { "type": "string", "maxLength": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar mahasiswa berhasil diambil",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsDaftarMahasiswa" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "post": {
+        "operationId": "createMahasiswa",
+        "tags": ["Mahasiswa"],
+        "summary": "Menambahkan mahasiswa baru (role: ADMIN, DOSEN, STAF; alias: /mahasiswa)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MahasiswaCreate" },
+              "example": {
+                "nim": "240160221001",
+                "nama": "Aldi Restu",
+                "prodi": "Sistem Informasi",
+                "angkatan": 2024
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Mahasiswa berhasil ditambahkan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsMahasiswa" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "409": { "$ref": "#/components/responses/ConflictError" },
+          "413": { "$ref": "#/components/responses/PayloadTooLargeError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    },
+    "/api/mahasiswa/{id}": {
+      "get": {
+        "operationId": "getMahasiswaById",
+        "tags": ["Mahasiswa"],
+        "summary": "Mengambil detail satu mahasiswa (alias: /mahasiswa/{id})",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID mahasiswa (bilangan bulat positif)",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Data mahasiswa ditemukan",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsMahasiswa" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "put": {
+        "operationId": "updateMahasiswa",
+        "tags": ["Mahasiswa"],
+        "summary": "Memperbarui data mahasiswa (role: ADMIN, DOSEN, STAF; alias: /mahasiswa/{id})",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID mahasiswa (bilangan bulat positif)",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MahasiswaUpdate" },
+              "example": {
+                "nama": "Aldi Restu Diperbarui",
+                "prodi": "Sistem Informasi"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mahasiswa berhasil diperbarui",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsMahasiswa" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "409": { "$ref": "#/components/responses/ConflictError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMahasiswa",
+        "tags": ["Mahasiswa"],
+        "summary": "Menghapus data mahasiswa (role: ADMIN; alias: /mahasiswa/{id})",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID mahasiswa (bilangan bulat positif)",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mahasiswa berhasil dihapus",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsMahasiswa" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidationError" },
+          "401": { "$ref": "#/components/responses/UnauthorizedError" },
+          "403": { "$ref": "#/components/responses/ForbiddenError" },
+          "404": { "$ref": "#/components/responses/NotFoundError" },
+          "500": { "$ref": "#/components/responses/InternalError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "string",
+        "enum": ["ADMIN", "DOSEN", "STAF", "MAHASISWA"]
+      },
+      "ResponsPesan": {
+        "type": "object",
+        "required": ["success", "message"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" }
+        }
+      },
+      "ResponsHealth": {
+        "type": "object",
+        "required": ["success", "status", "uptimeDetik", "requestId"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["hidup"] },
+          "uptimeDetik": { "type": "integer", "minimum": 0 },
+          "requestId": { "type": "string" }
+        }
+      },
+      "ResponsReady": {
+        "type": "object",
+        "required": ["success", "status", "uptimeDetik", "versi", "lingkungan", "pemeriksaan", "requestId"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "status": { "type": "string", "enum": ["siap", "belum"] },
+          "uptimeDetik": { "type": "integer", "minimum": 0 },
+          "versi": { "type": "string" },
+          "lingkungan": { "type": "string", "enum": ["development", "test", "production"] },
+          "pemeriksaan": {
+            "type": "object",
+            "required": ["konfigurasi", "database"],
+            "properties": {
+              "konfigurasi": { "type": "boolean" },
+              "database": { "type": "boolean" }
+            }
+          },
+          "requestId": { "type": "string" }
+        }
+      },
+      "RegisterInput": {
+        "type": "object",
+        "required": ["nim", "nama", "email", "password"],
+        "properties": {
+          "nim": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^\\d{8,20}$" },
+          "nama": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 8 },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "LoginInput": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 1 }
+        }
+      },
+      "Pengguna": {
+        "type": "object",
+        "required": ["id", "nim", "nama", "email", "role", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "nim": { "type": "string" },
+          "nama": { "type": "string" },
+          "email": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/Role" },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" }
+        }
+      },
+      "TokenPayload": {
+        "type": "object",
+        "required": ["sub", "nim", "nama", "email", "role"],
+        "properties": {
+          "sub": { "type": "integer" },
+          "nim": { "type": "string" },
+          "nama": { "type": "string" },
+          "email": { "type": "string" },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "ResponsPengguna": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/Pengguna" }
+        }
+      },
+      "ResponsLogin": {
+        "type": "object",
+        "required": ["success", "message", "data", "token", "tokenType", "expiresIn"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/Pengguna" },
+          "token": { "type": "string" },
+          "tokenType": { "type": "string", "enum": ["Bearer"] },
+          "expiresIn": { "type": "string" }
+        }
+      },
+      "ResponsProfilToken": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/TokenPayload" }
+        }
+      },
+      "Mahasiswa": {
+        "type": "object",
+        "required": ["id", "nim", "nama", "prodi", "angkatan", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "nim": { "type": "string", "minLength": 8, "maxLength": 20 },
+          "nama": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "prodi": { "type": "string", "minLength": 1 },
+          "angkatan": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+          "createdAt": { "type": "string" },
+          "updatedAt": { "type": "string" }
+        }
+      },
+      "MahasiswaCreate": {
+        "type": "object",
+        "required": ["nim", "nama", "prodi", "angkatan"],
+        "properties": {
+          "nim": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^\\d{8,20}$" },
+          "nama": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "prodi": { "type": "string", "minLength": 1 },
+          "angkatan": { "type": "integer", "minimum": 2000, "maximum": 2100 }
+        }
+      },
+      "MahasiswaUpdate": {
+        "type": "object",
+        "properties": {
+          "nim": { "type": "string", "minLength": 8, "maxLength": 20 },
+          "nama": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "prodi": { "type": "string", "minLength": 1 },
+          "angkatan": { "type": "integer", "minimum": 2000, "maximum": 2100 }
+        }
+      },
+      "ResponsMahasiswa": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/Mahasiswa" }
+        }
+      },
+      "ResponsDaftarMahasiswa": {
+        "type": "object",
+        "required": ["success", "message", "total", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "total": { "type": "integer", "minimum": 0 },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Mahasiswa" }
+          }
+        }
+      },
+      "ResponsError": {
+        "type": "object",
+        "required": ["success", "code", "message", "requestId"],
+        "properties": {
+          "success": { "type": "boolean", "enum": [false] },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "UNAUTHORIZED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "CONFLICT",
+              "TOO_MANY_REQUESTS",
+              "INTERNAL"
+            ]
+          },
+          "message": { "type": "string" },
+          "details": {},
+          "requestId": { "type": "string" }
+        },
+        "example": {
+          "success": false,
+          "code": "NOT_FOUND",
+          "message": "Mahasiswa dengan ID 999999 tidak ditemukan",
+          "requestId": "00000000-0000-0000-0000-000000000000"
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Input atau JSON tidak valid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "UnauthorizedError": {
+        "description": "Belum terautentikasi atau token tidak valid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "ForbiddenError": {
+        "description": "Role tidak memiliki izin",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "NotFoundError": {
+        "description": "Resource atau endpoint tidak ditemukan",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "ConflictError": {
+        "description": "Data unik bentrok (Prisma P2002 atau pengecekan service)",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "PayloadTooLargeError": {
+        "description": "Ukuran request body melebihi batas 10KB",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "TooManyRequestsError": {
+        "description": "Melebihi batas rate limiter",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      },
+      "InternalError": {
+        "description": "Kesalahan internal server",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResponsError" } } }
+      }
+    }
+  }
+}
