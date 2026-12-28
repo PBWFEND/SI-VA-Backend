@@ -1,0 +1,31 @@
+﻿generator client {
+  provider            = "prisma-client"
+  output              = "./generated"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Menu {
+  id        Int       @id @default(autoincrement())
+  nama      String
+  kategori  String
+  harga     Int
+  stok      Int       @default(0)
+  pesanan   Pesanan[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([nama, kategori])
+}
+
+model Pesanan {
+  id         Int      @id @default(autoincrement())
+  menuId     Int
+  menu       Menu     @relation(fields: [menuId], references: [id], onDelete: Restrict)
+  jumlah     Int
+  totalHarga Int
+  createdAt  DateTime @default(now())
+}
