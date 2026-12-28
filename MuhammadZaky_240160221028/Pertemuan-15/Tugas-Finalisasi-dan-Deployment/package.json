@@ -1,0 +1,42 @@
+{
+  "name": "finalisasi-mahasiswa-p15-zaky",
+  "version": "1.0.0",
+  "description": "Finalisasi & Deployment REST API Manajemen Data Mahasiswa — Muhammad Zaky (240160221028)",
+  "main": "dist/server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\" && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "start:dev": "node --watch --experimental-strip-types server.ts",
+    "preflight": "node --experimental-strip-types scripts/preflight.ts",
+    "client": "node --experimental-strip-types client-demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/unit/konfigurasi.test.ts tests/unit/kesiapan.test.ts tests/integration/deploy.test.ts"
+  },
+  "keywords": ["express", "prisma", "sqlite", "deployment", "docker", "openapi", "typescript"],
+  "author": "Muhammad Zaky <240160221028>",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-sqlite3": "^13.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.11.0",
+    "prisma": "^7.10.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "tugas-test-suite-pertemuan-13-zaky",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/integration/mahasiswa.test.ts tests/unit/error-contract.test.ts",
+    "typecheck": "node ../../Pertemuan-12/Tugas-Ketahanan-Operasional/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit"
+  }
+}

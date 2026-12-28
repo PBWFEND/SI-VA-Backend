@@ -1,0 +1,12 @@
+{
+  "name": "tugas-dokumentasi-p14-mahasiswa-zaky",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types server.ts",
+    "client": "node --experimental-strip-types client.ts",
+    "test": "node --experimental-strip-types --test tests/unit/dokumen.test.ts tests/integration/integrasi.test.ts",
+    "typecheck": "node ../../Pertemuan-12/Tugas-Ketahanan-Operasional/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit"
+  }
+}
