@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "nama": "Nasi Goreng Kampus",
+    "kategori": "makanan",
+    "harga": 15000,
+    "stok": 20
+  },
+  {
+    "id": 2,
+    "nama": "Mie Ayam Bakso",
+    "kategori": "makanan",
+    "harga": 12000,
+    "stok": 10
+  },
+  {
+    "id": 3,
+    "nama": "Es Teh Manis",
+    "kategori": "minuman",
+    "harga": 5000,
+    "stok": 15
+  }
+]
