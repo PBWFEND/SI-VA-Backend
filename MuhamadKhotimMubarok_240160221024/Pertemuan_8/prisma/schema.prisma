@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Pengguna {
+  id           Int         @id @default(autoincrement())
+  nama         String
+  email        String      @unique
+  passwordHash String
+  role         String      @default("MAHASISWA")
+  reservasi    Reservasi[]
+  dibuat       DateTime    @default(now())
+}
+
+model Ruang {
+  id        Int         @id @default(autoincrement())
+  kode      String      @unique
+  nama      String
+  gedung    String
+  kapasitas Int
+  kategori  String
+  tersedia  Boolean     @default(true)
+  reservasi Reservasi[]
+  dibuat    DateTime    @default(now())
+}
+
+model Reservasi {
+  id            Int      @id @default(autoincrement())
+  ruangId       Int
+  penggunaId    Int
+  tanggal       String
+  slotWaktu     String
+  keperluan     String
+  jumlahPeserta Int
+  status        String   @default("DISETUJUI")
+  ruang         Ruang    @relation(fields: [ruangId], references: [id])
+  pengguna      Pengguna @relation(fields: [penggunaId], references: [id])
+  dibuat        DateTime @default(now())
+
+  @@unique([ruangId, tanggal, slotWaktu])
+}

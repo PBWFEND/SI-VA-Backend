@@ -1,0 +1,9 @@
+services:
+  ruanglab-api:
+    build: .
+    ports:
+      - "3015:3015"
+    environment:
+      NODE_ENV: production
+      PORT: "3015"
+    restart: unless-stopped

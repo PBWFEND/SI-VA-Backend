@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Ruang {
+  id        Int      @id @default(autoincrement())
+  kode      String   @unique
+  nama      String
+  gedung    String
+  kapasitas Int
+  kategori  String
+  tersedia  Boolean  @default(true)
+  dibuat    DateTime @default(now())
+}
+
+model Pengguna {
+  id        Int      @id @default(autoincrement())
+  nama      String
+  email     String   @unique
+  peran     String   @default("MAHASISWA")
+  dibuat    DateTime @default(now())
+}

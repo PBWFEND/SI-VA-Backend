@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "kode": "LAB-RPL",
+    "nama": "Lab Rekayasa Perangkat Lunak",
+    "kapasitas": 40,
+    "kategori": "LAB"
+  },
+  {
+    "id": 2,
+    "kode": "LAB-AI",
+    "nama": "Lab Kecerdasan Buatan",
+    "kapasitas": 30,
+    "kategori": "LAB"
+  },
+  {
+    "id": 3,
+    "kode": "SEM-1",
+    "nama": "Ruang Seminar 1",
+    "kapasitas": 80,
+    "kategori": "SEMINAR"
+  }
+]
