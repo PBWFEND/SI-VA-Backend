@@ -1,0 +1,6 @@
+flowchart LR
+    C[Client / Browser / curl] -->|HTTP Request JSON| R[Router RuangLab API]
+    R -->|GET/POST/PATCH/DELETE /api/ruang| S[Service RuangLab]
+    S --> D[(Data Ruang & Reservasi)]
+    D --> S
+    S -->|HTTP Response + Status Code| C

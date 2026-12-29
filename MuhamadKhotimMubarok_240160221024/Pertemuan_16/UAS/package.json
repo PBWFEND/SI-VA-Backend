@@ -1,0 +1,31 @@
+{
+  "name": "ruanglab-kampus-uas",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node --experimental-strip-types server.ts",
+    "start:prod": "node dist/server.js",
+    "seed": "node --experimental-strip-types prisma/seed.ts",
+    "test": "node --experimental-strip-types --test tests/**/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "cek:uas": "node --experimental-strip-types scripts/daftar-periksa.ts http://localhost:3016"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "better-sqlite3": "^13.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "prisma": "^7.10.0",
+    "typescript": "^7.0.2"
+  }
+}
