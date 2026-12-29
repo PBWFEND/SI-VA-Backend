@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "kode": "PRJ-01",
+    "nama": "Proyektor Epson EB-X51",
+    "jumlahTersedia": 4,
+    "kategori": "PROYEKTOR"
+  },
+  {
+    "id": 2,
+    "kode": "CAM-01",
+    "nama": "Kamera Sony Alpha a6400",
+    "jumlahTersedia": 2,
+    "kategori": "ELEKTRONIK"
+  },
+  {
+    "id": 3,
+    "kode": "SPK-01",
+    "nama": "Speaker Portable JBL",
+    "jumlahTersedia": 3,
+    "kategori": "AUDIO"
+  }
+]

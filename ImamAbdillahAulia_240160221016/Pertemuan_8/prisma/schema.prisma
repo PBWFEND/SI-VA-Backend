@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Pengguna {
+  id           Int          @id @default(autoincrement())
+  nama         String
+  email        String       @unique
+  passwordHash String
+  role         String       @default("MAHASISWA")
+  peminjaman   Peminjaman[]
+  dibuat       DateTime     @default(now())
+}
+
+model Alat {
+  id             Int          @id @default(autoincrement())
+  kode           String       @unique
+  nama           String
+  lokasi         String
+  jumlahTotal    Int
+  jumlahTersedia Int
+  kategori       String
+  kondisi        String       @default("BAIK")
+  peminjaman     Peminjaman[]
+  dibuat         DateTime     @default(now())
+}
+
+model Peminjaman {
+  id             Int      @id @default(autoincrement())
+  alatId         Int
+  penggunaId     Int
+  tanggalPinjam  String
+  tanggalKembali String
+  jumlahPinjam   Int
+  keperluan      String
+  status         String   @default("DIPINJAM")
+  alat           Alat     @relation(fields: [alatId], references: [id])
+  pengguna       Pengguna @relation(fields: [penggunaId], references: [id])
+  dibuat         DateTime @default(now())
+}

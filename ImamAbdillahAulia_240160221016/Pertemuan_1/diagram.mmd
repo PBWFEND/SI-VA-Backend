@@ -1,0 +1,6 @@
+flowchart LR
+    C[Client / Browser / curl] -->|HTTP Request JSON| R[Router SaranaKampus API]
+    R -->|GET/POST/PATCH/DELETE /api/alat| S[Service Inventaris]
+    S --> D[(Data Alat & Peminjaman)]
+    D --> S
+    S -->|HTTP Response + Status Code| C
