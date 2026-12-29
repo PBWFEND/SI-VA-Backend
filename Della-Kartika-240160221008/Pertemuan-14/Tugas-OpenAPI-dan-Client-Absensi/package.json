@@ -1,0 +1,43 @@
+{
+  "name": "pertemuan-14-dokumentasi-openapi-absensi-della",
+  "version": "1.0.0",
+  "description": "Dokumentasi API OpenAPI 3.1 dan Integrasi Client pada Sistem Informasi Absensi Mahasiswa — Della Kartika (240160221008)",
+  "main": "src/server.ts",
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "client": "node --experimental-strip-types client.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --env-file=.env.test --experimental-strip-types --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts",
+    "test:unit": "node --env-file=.env.test --experimental-strip-types --test tests/unit/*.test.ts",
+    "test:integration": "node --env-file=.env.test --experimental-strip-types --test --test-concurrency=1 tests/integration/*.test.ts",
+    "prisma:generate": "npx prisma generate",
+    "prisma:validate": "npx prisma validate",
+    "db:init": "node --experimental-strip-types prisma/initDb.ts"
+  },
+  "keywords": [
+    "express",
+    "prisma",
+    "sqlite",
+    "typescript",
+    "openapi",
+    "documentation",
+    "contract-testing",
+    "absensi"
+  ],
+  "author": "Della Kartika <240160221008>",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-libsql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.5",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
+  }
+}

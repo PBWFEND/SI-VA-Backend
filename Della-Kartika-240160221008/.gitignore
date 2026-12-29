@@ -1,6 +1,6 @@
 # Postman
 .postman/
-postman/
+/postman/
 
 # Node.js
 node_modules/
@@ -8,6 +8,7 @@ node_modules/
 # Environment variables / secrets
 .env
 .env.*
+!.env.test
 !.env.example
 
 # Database files

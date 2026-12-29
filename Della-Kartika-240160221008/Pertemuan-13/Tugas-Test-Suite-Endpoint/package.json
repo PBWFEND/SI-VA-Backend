@@ -1,0 +1,42 @@
+{
+  "name": "pertemuan-13-testing-rest-api-della",
+  "version": "1.0.0",
+  "description": "Pengujian Unit, Integrasi, Regresi, dan Determinisme REST API Absensi — Della Kartika (240160221008)",
+  "main": "src/server.ts",
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --env-file=.env.test --experimental-strip-types --test --test-concurrency=1 tests/unit/*.test.ts tests/integration/*.test.ts",
+    "test:unit": "node --env-file=.env.test --experimental-strip-types --test tests/unit/*.test.ts",
+    "test:integration": "node --env-file=.env.test --experimental-strip-types --test --test-concurrency=1 tests/integration/*.test.ts",
+    "prisma:generate": "npx prisma generate",
+    "prisma:validate": "npx prisma validate"
+  },
+  "keywords": [
+    "express",
+    "prisma",
+    "sqlite",
+    "typescript",
+    "testing",
+    "node-test",
+    "integration-test",
+    "unit-test",
+    "absensi"
+  ],
+  "author": "Della Kartika <240160221008>",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-libsql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.5",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
+  }
+}

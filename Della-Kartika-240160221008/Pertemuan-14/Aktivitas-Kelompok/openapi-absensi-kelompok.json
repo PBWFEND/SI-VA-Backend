@@ -1,0 +1,388 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Kontrak OpenAPI 3.1 — API Sistem Informasi Absensi Mahasiswa (Simulasi Kelompok 1)",
+    "version": "1.0.0",
+    "description": "Contoh/simulasi kontrak API OpenAPI 3.1.0 berdasarkan project Sistem Informasi Absensi Mahasiswa (Pertemuan 13 & Tugas Individu Pertemuan 14)."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3015",
+      "description": "Server lokal API Absensi"
+    }
+  ],
+  "tags": [
+    { "name": "Kesehatan", "description": "Pemeriksaan kesiapan aplikasi dan server" },
+    { "name": "Absensi", "description": "Operasi CRUD data absensi anggota mahasiswa" }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Kesehatan"],
+        "summary": "Memeriksa status operasional server",
+        "description": "Mengembalikan status kesiapan server, nama environment aktif, dan timestamp.",
+        "operationId": "periksaKesehatan",
+        "responses": {
+          "200": {
+            "description": "Server beroperasi normal",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsSehat" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/absensi": {
+      "get": {
+        "tags": ["Absensi"],
+        "summary": "Menampilkan daftar absensi dengan filter opsional",
+        "description": "Mengambil daftar absensi beserta relasi anggota. Mendukung filter status kehadiran dan kata kunci search tidak sensitif huruf besar/kecil.",
+        "operationId": "daftarAbsensi",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter status kehadiran (Hadir, Izin, Sakit, Alpa; case-insensitive).",
+            "schema": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa"] },
+            "example": "Hadir"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Kata kunci pencarian teks (status, keterangan, nama, prodi, NIM) maksimal 100 karakter.",
+            "schema": { "type": "string", "maxLength": 100 },
+            "example": "praktikum"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar absensi berhasil diambil",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsDaftarAbsensi" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidasiGagal" },
+          "500": { "$ref": "#/components/responses/KesalahanServer" }
+        }
+      },
+      "post": {
+        "tags": ["Absensi"],
+        "summary": "Menambahkan catatan absensi baru",
+        "description": "Mencatat kehadiran anggota mahasiswa yang sudah terdaftar pada tabel anggota.",
+        "operationId": "tambahAbsensi",
+        "requestBody": {
+          "required": true,
+          "description": "anggotaId, tanggal, dan status wajib diisi; waktuMasuk dan keterangan opsional.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AbsensiBaru" },
+              "example": {
+                "anggotaId": 1,
+                "tanggal": "2026-12-17T00:00:00.000Z",
+                "waktuMasuk": "08:00",
+                "status": "Hadir",
+                "keterangan": "Hadir sesi praktikum OpenAPI"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Absensi berhasil ditambahkan",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsAbsensi" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidasiGagal" },
+          "500": { "$ref": "#/components/responses/KesalahanServer" }
+        }
+      }
+    },
+    "/api/absensi/{id}": {
+      "get": {
+        "tags": ["Absensi"],
+        "summary": "Mengambil detail satu absensi berdasarkan ID",
+        "description": "Mengambil detail satu record absensi beserta relasi anggota.",
+        "operationId": "detailAbsensi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID absensi berupa bilangan bulat positif.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail absensi berhasil diambil",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsAbsensi" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidasiGagal" },
+          "404": { "$ref": "#/components/responses/TidakDitemukan" },
+          "500": { "$ref": "#/components/responses/KesalahanServer" }
+        }
+      },
+      "patch": {
+        "tags": ["Absensi"],
+        "summary": "Memperbarui sebagian data absensi",
+        "description": "Mengubah satu atau lebih field absensi sesuai ID yang diberikan.",
+        "operationId": "ubahAbsensi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID absensi berupa bilangan bulat positif.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Objek JSON berisi minimal satu field perubahan.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AbsensiPerubahan" },
+              "example": {
+                "status": "Izin",
+                "keterangan": "Izin keperluan keluarga"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Absensi berhasil diperbarui",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResponsAbsensi" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidasiGagal" },
+          "404": { "$ref": "#/components/responses/TidakDitemukan" },
+          "500": { "$ref": "#/components/responses/KesalahanServer" }
+        }
+      },
+      "delete": {
+        "tags": ["Absensi"],
+        "summary": "Menghapus data absensi berdasarkan ID",
+        "description": "Menghapus data absensi dan mengembalikan HTTP 204 tanpa body JSON.",
+        "operationId": "hapusAbsensi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID absensi berupa bilangan bulat positif.",
+            "schema": { "type": "integer", "minimum": 1 },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Data absensi berhasil dihapus tanpa body (No Content).",
+            "headers": {
+              "X-Request-Id": {
+                "description": "UUID v4 pengenal unik request.",
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/ValidasiGagal" },
+          "404": { "$ref": "#/components/responses/TidakDitemukan" },
+          "500": { "$ref": "#/components/responses/KesalahanServer" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Anggota": {
+        "type": "object",
+        "required": ["id", "nim", "nama", "prodi"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "nim": { "type": "string", "minLength": 1 },
+          "nama": { "type": "string", "minLength": 1 },
+          "prodi": { "type": "string", "minLength": 1 }
+        }
+      },
+      "Absensi": {
+        "type": "object",
+        "required": ["id", "anggotaId", "tanggal", "status"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1 },
+          "anggotaId": { "type": "integer", "minimum": 1 },
+          "tanggal": { "type": "string", "format": "date-time" },
+          "waktuMasuk": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa"] },
+          "keterangan": { "type": ["string", "null"], "maxLength": 100 },
+          "anggota": { "$ref": "#/components/schemas/Anggota" }
+        }
+      },
+      "AbsensiBaru": {
+        "type": "object",
+        "required": ["anggotaId", "tanggal", "status"],
+        "properties": {
+          "anggotaId": { "type": "integer", "minimum": 1 },
+          "tanggal": { "type": "string", "format": "date-time" },
+          "waktuMasuk": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa"] },
+          "keterangan": { "type": ["string", "null"], "maxLength": 100 }
+        }
+      },
+      "AbsensiPerubahan": {
+        "type": "object",
+        "properties": {
+          "anggotaId": { "type": "integer", "minimum": 1 },
+          "tanggal": { "type": "string", "format": "date-time" },
+          "waktuMasuk": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["Hadir", "Izin", "Sakit", "Alpa"] },
+          "keterangan": { "type": ["string", "null"], "maxLength": 100 }
+        }
+      },
+      "ResponsSehat": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "type": "object" }
+        }
+      },
+      "ResponsDaftarAbsensi": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Absensi" }
+          }
+        }
+      },
+      "ResponsAbsensi": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "data": { "$ref": "#/components/schemas/Absensi" }
+        }
+      },
+      "ResponsError": {
+        "type": "object",
+        "required": ["success", "message", "code"],
+        "properties": {
+          "success": { "type": "boolean" },
+          "message": { "type": "string" },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "NOT_FOUND",
+              "CONFLICT",
+              "FORBIDDEN",
+              "BAD_REQUEST",
+              "INTERNAL_SERVER_ERROR"
+            ]
+          },
+          "requestId": { "type": "string", "format": "uuid" },
+          "details": {}
+        }
+      }
+    },
+    "responses": {
+      "ValidasiGagal": {
+        "description": "Input, query, ID, atau JSON tidak valid",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ResponsError" },
+            "example": {
+              "success": false,
+              "message": "Input absensi tidak valid",
+              "code": "VALIDATION_ERROR",
+              "requestId": "8f14e45f-ea0a-4c1b-9d5e-6f0a1b2c3d4e",
+              "details": { "field": "status" }
+            }
+          }
+        }
+      },
+      "TidakDitemukan": {
+        "description": "Data absensi tidak ditemukan",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ResponsError" },
+            "example": {
+              "success": false,
+              "message": "Data absensi tidak ditemukan",
+              "code": "NOT_FOUND",
+              "requestId": "8f14e45f-ea0a-4c1b-9d5e-6f0a1b2c3d4e",
+              "details": { "id": 9999 }
+            }
+          }
+        }
+      },
+      "KesalahanServer": {
+        "description": "Kesalahan internal pada server atau database",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ResponsError" },
+            "example": {
+              "success": false,
+              "message": "Terjadi kesalahan pada server",
+              "code": "INTERNAL_SERVER_ERROR",
+              "requestId": "8f14e45f-ea0a-4c1b-9d5e-6f0a1b2c3d4e"
+            }
+          }
+        }
+      }
+    }
+  }
+}

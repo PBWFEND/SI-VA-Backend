@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "Pertemuan 12 - API Absensi (Ketahanan Operasional) - Della Kartika",
+    "_postman_id": "24016022-1008-4012-9000-000000000012",
+    "description": "Koleksi pengujian API Absensi Pertemuan 12: Error Handling (AppError, Centralized Error Handler, Prisma P2025/P2003), Structured Logging, X-Request-Id, dan CRUD Absensi.\n\nCatatan: Skenario internal/server-level (Error FORBIDDEN, Prisma P2002 pada Anggota.nim, Password Redaction, LOG_LEVEL warn/debug, Invalid Env, dan Graceful Shutdown) diuji secara otomatis melalui `npm test` (tests/ketahanan.test.ts).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3012" },
+    { "key": "anggotaId", "value": "2" },
+    { "key": "existingAbsensiId", "value": "3" },
+    { "key": "createdAbsensiId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Operational & Request Berhasil",
+      "item": [
+        {
+          "name": "Health Check (200 OK + X-Request-Id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Header X-Request-Id berupa UUID v4', () => {",
+                  "  const reqId = pm.response.headers.get('X-Request-Id');",
+                  "  pm.expect(reqId).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "GET Semua Absensi (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Format response sukses konsisten', () => {",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/absensi"
+          }
+        },
+        {
+          "name": "GET Detail Absensi via /api/absensi/:id (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.headers.get('X-Request-Id')).to.be.a('string');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/absensi/{{existingAbsensiId}}"
+          }
+        },
+        {
+          "name": "POST Tambah Absensi (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body && body.data && body.data.id) {",
+                  "  pm.collectionVariables.set('createdAbsensiId', String(body.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anggotaId\": 2,\n  \"tanggal\": \"2026-11-30T00:00:00.000Z\",\n  \"waktuMasuk\": \"08:00\",\n  \"status\": \"Hadir\",\n  \"keterangan\": \"Pengujian Postman Pertemuan 12\"\n}"
+            },
+            "url": "{{baseUrl}}/absensi"
+          }
+        },
+        {
+          "name": "PATCH Ubah Absensi (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().data.status).to.eql('Izin');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Izin\",\n  \"keterangan\": \"Izin keperluan keluarga (diperbarui via Postman)\"\n}"
+            },
+            "url": "{{baseUrl}}/api/absensi/{{createdAbsensiId}}"
+          }
+        },
+        {
+          "name": "DELETE Hapus Absensi Uji (204 No Content)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204 No Content', () => pm.response.to.have.status(204));",
+                  "pm.expect(pm.response.headers.get('X-Request-Id')).to.be.a('string');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/absensi/{{createdAbsensiId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Error Handling & Validasi",
+      "item": [
+        {
+          "name": "Latihan 1 - GET /api/absensi/:id Tidak Ditemukan (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.test('Kode error NOT_FOUND', () => {",
+                  "  pm.expect(body.success).to.eql(false);",
+                  "  pm.expect(body.code).to.eql('NOT_FOUND');",
+                  "  pm.expect(body.requestId).to.eql(pm.response.headers.get('X-Request-Id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/absensi/999999"
+          }
+        },
+        {
+          "name": "Validasi ID Tidak Valid (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/absensi/abc"
+          }
+        },
+        {
+          "name": "POST Input Absensi Tidak Valid (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anggotaId\": 0,\n  \"tanggal\": \"bukan-tanggal\",\n  \"status\": \"Ngawur\"\n}"
+            },
+            "url": "{{baseUrl}}/absensi"
+          }
+        },
+        {
+          "name": "POST JSON Malformed (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ invalid-json"
+            },
+            "url": "{{baseUrl}}/absensi"
+          }
+        },
+        {
+          "name": "Endpoint Tidak Tersedia (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().code).to.eql('NOT_FOUND');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/endpoint-tidak-ada"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Prisma Error Mapping",
+      "item": [
+        {
+          "name": "Prisma P2025 - PATCH ID Tidak Ada (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "const body = pm.response.json();",
+                  "pm.expect(body.code).to.eql('NOT_FOUND');",
+                  "pm.expect(body.message).to.eql('Data absensi tidak ditemukan');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Hadir\"\n}"
+            },
+            "url": "{{baseUrl}}/absensi/999999"
+          }
+        },
+        {
+          "name": "Prisma P2025 - DELETE ID Tidak Ada (404 NOT_FOUND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.expect(pm.response.json().code).to.eql('NOT_FOUND');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/absensi/999999"
+          }
+        },
+        {
+          "name": "Prisma P2003 - anggotaId Tidak Terdaftar (400 VALIDATION_ERROR)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.expect(pm.response.json().code).to.eql('VALIDATION_ERROR');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"anggotaId\": 999999,\n  \"tanggal\": \"2026-11-30T00:00:00.000Z\",\n  \"status\": \"Hadir\"\n}"
+            },
+            "url": "{{baseUrl}}/absensi"
+          }
+        }
+      ]
+    }
+  ]
+}

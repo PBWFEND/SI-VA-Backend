@@ -1,0 +1,10 @@
+node_modules
+dist
+tests
+coverage
+.env
+*.db
+*.db-journal
+*.log
+generated
+.git

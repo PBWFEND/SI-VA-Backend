@@ -1,0 +1,39 @@
+{
+  "name": "pertemuan-12-ketahanan-operasional-della",
+  "version": "1.0.0",
+  "description": "REST API Absensi dengan Error Handling, Structured Logging, Konfigurasi Tervalidasi, dan Graceful Shutdown — Della Kartika (240160221008)",
+  "main": "src/server.ts",
+  "type": "module",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "dev": "node --watch --experimental-strip-types src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "prisma:generate": "npx prisma generate",
+    "prisma:validate": "npx prisma validate"
+  },
+  "keywords": [
+    "express",
+    "prisma",
+    "sqlite",
+    "typescript",
+    "error-handling",
+    "logging",
+    "graceful-shutdown",
+    "absensi"
+  ],
+  "author": "Della Kartika <240160221008>",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-libsql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.5",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
+  }
+}
