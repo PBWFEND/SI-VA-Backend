@@ -1,0 +1,30 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Buku {
+  id          Int      @id @default(autoincrement())
+  judul       String
+  penulis     String
+  kategori    String
+  stok        Int      @default(1)
+  tahunTerbit Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("anggota") // "anggota" atau "pustakawan"
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}

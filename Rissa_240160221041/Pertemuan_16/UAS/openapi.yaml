@@ -1,0 +1,357 @@
+openapi: 3.0.3
+info:
+  title: API Perpustakaan — Final Project UAS
+  version: 1.0.0
+  description: |
+    API backend untuk manajemen data buku perpustakaan dengan penyimpanan permanen SQLite,
+    validasi masukan, error handler terpusat, logging terstruktur dengan `requestId`,
+    serta endpoint pemeriksaan kesehatan (`/health` dan `/ready`).
+servers:
+  - url: http://localhost:3015
+    description: Server lokal (sesuai PORT pada .env)
+
+tags:
+  - name: Health
+    description: Pemeriksaan kesehatan proses dan kesiapan layanan
+  - name: Buku
+    description: Operasi baca dan tambah data buku perpustakaan
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Memeriksa apakah proses aplikasi berjalan
+      operationId: getHealth
+      responses:
+        "200":
+          description: Proses aplikasi hidup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+              example:
+                success: true
+                data:
+                  status: up
+                  versi: "1.0.0"
+                  lingkungan: development
+                  uptimeDetik: 206
+                requestId: 7bf64ddf-4c0b-431b-bb81-207f131c4334
+
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Memeriksa kesiapan instance menerima trafik
+      operationId: getReady
+      responses:
+        "200":
+          description: Konfigurasi dan penyimpanan siap
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReadyResponse"
+              example:
+                success: true
+                data:
+                  status: siap
+                  uptimeDetik: 233
+                  versi: "1.0.0"
+                  lingkungan: development
+                  pemeriksaan:
+                    konfigurasi: true
+                    penyimpanan: true
+                requestId: 285f4d07-e361-4e80-80c3-82b02661563b
+        "503":
+          description: Instance belum siap menerima trafik
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/buku:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil daftar buku
+      description: Mendukung filter berdasarkan kata kunci judul dan batas minimum stok.
+      operationId: daftarBuku
+      parameters:
+        - name: judul
+          in: query
+          required: false
+          description: Filter sebagian judul buku (tidak peka huruf besar/kecil)
+          schema:
+            type: string
+          example: clean
+        - name: minStok
+          in: query
+          required: false
+          description: Filter jumlah stok minimum
+          schema:
+            type: integer
+            minimum: 0
+          example: 5
+      responses:
+        "200":
+          description: Daftar buku berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BukuListResponse"
+        "400":
+          description: Parameter query tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    post:
+      tags:
+        - Buku
+      summary: Menambahkan buku baru
+      operationId: buatBuku
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BukuInput"
+            example:
+              judul: Clean Code
+              penulis: Robert C. Martin
+              stok: 10
+      responses:
+        "201":
+          description: Buku berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BukuDetailResponse"
+        "400":
+          description: Body tidak valid atau JSON rusak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                code: VALIDATION_ERROR
+                statusCode: 400
+                message: Data buku tidak valid
+                details:
+                  - field: judul
+                    pesan: judul wajib diisi
+                requestId: 3d2f8f1c-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+        "409":
+          description: Buku dengan judul dan penulis yang sama sudah ada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                code: CONFLICT
+                statusCode: 409
+                message: Buku dengan judul dan penulis tersebut sudah ada
+                requestId: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+
+  /api/buku/{id}:
+    get:
+      tags:
+        - Buku
+      summary: Mengambil detail satu buku berdasarkan ID
+      operationId: ambilBuku
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID numerik buku
+          schema:
+            type: integer
+            minimum: 1
+          example: 1
+      responses:
+        "200":
+          description: Detail buku ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BukuDetailResponse"
+        "400":
+          description: ID bukan bilangan bulat positif
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Buku dengan ID tersebut tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              example:
+                success: false
+                code: NOT_FOUND
+                statusCode: 404
+                message: Buku dengan id 999999 tidak ditemukan
+                requestId: 1f2e3d4c-5b6a-4789-8012-3456789abcde
+
+components:
+  schemas:
+    Buku:
+      type: object
+      required:
+        - id
+        - judul
+        - penulis
+        - stok
+      properties:
+        id:
+          type: integer
+          example: 1
+        judul:
+          type: string
+          example: Clean Code
+        penulis:
+          type: string
+          example: Robert C. Martin
+        stok:
+          type: integer
+          minimum: 0
+          example: 10
+
+    BukuInput:
+      type: object
+      required:
+        - judul
+        - penulis
+        - stok
+      properties:
+        judul:
+          type: string
+          minLength: 1
+          example: Clean Code
+        penulis:
+          type: string
+          minLength: 1
+          example: Robert C. Martin
+        stok:
+          type: integer
+          minimum: 0
+          example: 10
+
+    HealthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: up
+            versi:
+              type: string
+              example: "1.0.0"
+            lingkungan:
+              type: string
+              example: development
+            uptimeDetik:
+              type: integer
+              example: 206
+        requestId:
+          type: string
+          format: uuid
+
+    ReadyResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: siap
+            uptimeDetik:
+              type: integer
+              example: 233
+            versi:
+              type: string
+              example: "1.0.0"
+            lingkungan:
+              type: string
+              example: development
+            pemeriksaan:
+              type: object
+              properties:
+                konfigurasi:
+                  type: boolean
+                  example: true
+                penyimpanan:
+                  type: boolean
+                  example: true
+        requestId:
+          type: string
+          format: uuid
+
+    BukuListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Buku"
+        requestId:
+          type: string
+          format: uuid
+
+    BukuDetailResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/Buku"
+        requestId:
+          type: string
+          format: uuid
+
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - code
+        - statusCode
+        - message
+        - requestId
+      properties:
+        success:
+          type: boolean
+          example: false
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        statusCode:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: Data buku tidak valid
+        details:
+          type: array
+          items:
+            type: object
+        requestId:
+          type: string
+          format: uuid

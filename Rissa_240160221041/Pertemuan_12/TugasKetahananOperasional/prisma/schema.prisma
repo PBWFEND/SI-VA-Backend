@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Model buku dipakai untuk mendemonstrasikan pemetaan error database
+/// (misalnya unique constraint) menjadi status HTTP yang tepat.
+model Buku {
+  id        Int      @id @default(autoincrement())
+  judul     String
+  penulis   String
+  stok      Int      @default(0)
+  createdAt DateTime @default(now())
+
+  /// Kombinasi unik memungkinkan error P2002 diuji tanpa menambah tabel baru.
+  @@unique([judul, penulis])
+  @@map("buku")
+}
