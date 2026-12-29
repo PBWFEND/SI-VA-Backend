@@ -1,0 +1,15 @@
+{
+  "name": "latihan-individu-pertemuan-13",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Latihan individu Pertemuan 13 (Pengujian Endpoint Buku dan Konsistensi Test) menggunakan Node.js built-in tanpa dependency eksternal.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test test-latihan-13.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "author": "Marsya Nurdrianti (240160221022)"
+}

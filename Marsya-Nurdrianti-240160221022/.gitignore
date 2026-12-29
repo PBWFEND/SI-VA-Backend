@@ -24,3 +24,9 @@ generated/
 
 # Python cache
 __pycache__/
+
+# Pengecualian khusus koleksi Postman Pertemuan 13
+!pertemuan-13/aktivitas-kelompok/postman/
+!pertemuan-13/aktivitas-kelompok/postman/**
+!pertemuan-13/tugas-test-suite/postman/
+!pertemuan-13/tugas-test-suite/postman/**

@@ -1,0 +1,11 @@
+{
+  "name": "tugas-test-suite-absensi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --experimental-strip-types --test test-endpoints.test.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

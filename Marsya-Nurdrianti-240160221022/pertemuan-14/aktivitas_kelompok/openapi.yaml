@@ -1,0 +1,550 @@
+openapi: 3.1.0
+info:
+  title: API Sistem Informasi Absensi Mahasiswa - Kelompok 4
+  version: 1.0.0
+  description: |
+    Kontrak API mini project Sistem Informasi Absensi Mahasiswa.
+    Disusun berdasarkan endpoint dan kasus uji pada koleksi Postman Pertemuan 13.
+    Status response 500 menggambarkan kondisi kegagalan server/database yang
+    tercantum pada peta kasus uji. Properti code, details, dan requestId pada
+    ErrorResponse merupakan kontrak target yang perlu diseragamkan pada backend.
+  contact:
+    name: Kelompok 4 - SI-VA
+servers:
+  - url: http://localhost:3000
+    description: Server lokal mini project
+tags:
+  - name: Absensi
+    description: Operasi data absensi mahasiswa
+  - name: Health
+    description: Pemeriksaan layanan dan koneksi database
+
+paths:
+  /api/absensi:
+    get:
+      tags: [Absensi]
+      operationId: getDaftarAbsensi
+      summary: Mengambil daftar data absensi
+      description: |
+        Mengambil seluruh data absensi. Filter dapat digabungkan; jika lebih
+        dari satu filter dikirim, seluruh filter diterapkan bersama-sama.
+        NIM kosong dan status di luar enum ditolak dengan 400.
+        Pagination dan format sorting belum didefinisikan pada mini project.
+      parameters:
+        - $ref: '#/components/parameters/NimQuery'
+        - $ref: '#/components/parameters/StatusQuery'
+        - $ref: '#/components/parameters/TanggalQuery'
+      responses:
+        '200':
+          description: Daftar absensi berhasil diambil.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsensiListResponse'
+              examples:
+                daftarBerhasil:
+                  summary: Daftar absensi
+                  value:
+                    status: 200
+                    success: true
+                    message: Data absensi berhasil diambil
+                    data:
+                      - id: 1
+                        nim: "240160221022"
+                        namaMahasiswa: Marsya Nurdrianti
+                        tanggal: "2026-12-20"
+                        waktuMasuk: "08:00"
+                        status: Hadir
+                        keterangan: Hadir tepat waktu
+                    requestId: req-absensi-001
+        '400':
+          description: Filter tidak valid, misalnya status tidak dikenal atau NIM kosong.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                statusTidakValid:
+                  value:
+                    status: 400
+                    success: false
+                    message: Status absensi tidak valid
+                    code: VALIDATION_ERROR
+                    details:
+                      field: status
+                      allowedValues: [Hadir, Izin, Sakit, Alpa]
+                    requestId: req-absensi-002
+                nimKosong:
+                  value:
+                    status: 400
+                    success: false
+                    message: NIM tidak boleh kosong
+                    code: VALIDATION_ERROR
+                    details:
+                      field: nim
+                    requestId: req-absensi-003
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    post:
+      tags: [Absensi]
+      operationId: buatAbsensi
+      summary: Menambahkan data absensi
+      description: |
+        Membuat satu record absensi baru. NIM harus berupa string.
+        Status hanya boleh Hadir, Izin, Sakit, atau Alpa.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbsensiCreate'
+            examples:
+              absensiBaru:
+                value:
+                  nim: "990000001"
+                  namaMahasiswa: Mahasiswa Uji Postman
+                  tanggal: "2026-12-20"
+                  waktuMasuk: "08:00"
+                  status: Hadir
+                  keterangan: Data uji collection
+      responses:
+        '201':
+          description: Data absensi berhasil dibuat.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsensiItemResponse'
+              examples:
+                berhasil:
+                  value:
+                    status: 201
+                    success: true
+                    message: Data absensi berhasil dibuat
+                    data:
+                      id: 15
+                      nim: "990000001"
+                      namaMahasiswa: Mahasiswa Uji Postman
+                      tanggal: "2026-12-20"
+                      waktuMasuk: "08:00"
+                      status: Hadir
+                      keterangan: Data uji collection
+                    requestId: req-absensi-004
+        '400':
+          description: Request body tidak sesuai validasi.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                nimBukanString:
+                  value:
+                    status: 400
+                    success: false
+                    message: NIM harus berupa string
+                    code: VALIDATION_ERROR
+                    details:
+                      field: nim
+                      expected: string
+                    requestId: req-absensi-005
+                statusTidakValid:
+                  value:
+                    status: 400
+                    success: false
+                    message: Status absensi tidak valid
+                    code: VALIDATION_ERROR
+                    details:
+                      field: status
+                      allowedValues: [Hadir, Izin, Sakit, Alpa]
+                    requestId: req-absensi-006
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/absensi/{id}:
+    parameters:
+      - $ref: '#/components/parameters/AbsensiId'
+    get:
+      tags: [Absensi]
+      operationId: getDetailAbsensi
+      summary: Mengambil detail absensi berdasarkan ID
+      description: ID harus berupa bilangan bulat positif dan record harus tersedia.
+      responses:
+        '200':
+          description: Detail absensi ditemukan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsensiItemResponse'
+              examples:
+                berhasil:
+                  value:
+                    status: 200
+                    success: true
+                    message: Data absensi ditemukan
+                    data:
+                      id: 1
+                      nim: "240160221022"
+                      namaMahasiswa: Marsya Nurdrianti
+                      tanggal: "2026-12-20"
+                      waktuMasuk: "08:00"
+                      status: Hadir
+                      keterangan: Hadir tepat waktu
+                    requestId: req-absensi-007
+        '400':
+          description: Format ID tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                idBukanAngka:
+                  value:
+                    status: 400
+                    success: false
+                    message: ID harus berupa bilangan bulat positif
+                    code: VALIDATION_ERROR
+                    details:
+                      field: id
+                    requestId: req-absensi-008
+        '404':
+          description: Data absensi dengan ID tersebut tidak ditemukan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                tidakDitemukan:
+                  value:
+                    status: 404
+                    success: false
+                    message: Data absensi tidak ditemukan
+                    code: NOT_FOUND
+                    details:
+                      id: 99999999
+                    requestId: req-absensi-009
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    patch:
+      tags: [Absensi]
+      operationId: perbaruiAbsensi
+      summary: Memperbarui status absensi
+      description: |
+        Memperbarui status pada record absensi yang sudah ada.
+        Berdasarkan koleksi uji, field yang diperbarui adalah status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AbsensiUpdate'
+            examples:
+              ubahStatus:
+                value:
+                  status: Izin
+      responses:
+        '200':
+          description: Data absensi berhasil diperbarui.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbsensiItemResponse'
+              examples:
+                berhasil:
+                  value:
+                    status: 200
+                    success: true
+                    message: Data absensi berhasil diperbarui
+                    data:
+                      id: 1
+                      nim: "240160221022"
+                      namaMahasiswa: Marsya Nurdrianti
+                      tanggal: "2026-12-20"
+                      waktuMasuk: "08:00"
+                      status: Izin
+                      keterangan: Hadir tepat waktu
+                    requestId: req-absensi-010
+        '400':
+          description: ID atau body update tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                idTidakValid:
+                  value:
+                    status: 400
+                    success: false
+                    message: ID harus berupa bilangan bulat positif
+                    code: VALIDATION_ERROR
+                    details:
+                      field: id
+                    requestId: req-absensi-011
+                statusTidakValid:
+                  value:
+                    status: 400
+                    success: false
+                    message: Status absensi tidak valid
+                    code: VALIDATION_ERROR
+                    details:
+                      field: status
+                      allowedValues: [Hadir, Izin, Sakit, Alpa]
+                    requestId: req-absensi-012
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+    delete:
+      tags: [Absensi]
+      operationId: hapusAbsensi
+      summary: Menghapus data absensi
+      description: Menghapus satu record absensi. Jika berhasil, response tidak memiliki body.
+      responses:
+        '204':
+          description: Data absensi berhasil dihapus. Response body kosong.
+        '400':
+          description: Format ID tidak valid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                idTidakValid:
+                  value:
+                    status: 400
+                    success: false
+                    message: ID harus berupa bilangan bulat positif
+                    code: VALIDATION_ERROR
+                    details:
+                      field: id
+                    requestId: req-absensi-013
+        '404':
+          description: Data absensi tidak ditemukan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                tidakDitemukan:
+                  value:
+                    status: 404
+                    success: false
+                    message: Data absensi tidak ditemukan
+                    code: NOT_FOUND
+                    details:
+                      id: 99999999
+                    requestId: req-absensi-014
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+  /api/health:
+    get:
+      tags: [Health]
+      operationId: cekHealth
+      summary: Memeriksa API dan koneksi database
+      description: Mengembalikan status layanan ketika API dan database dapat diakses.
+      responses:
+        '200':
+          description: API aktif dan database terhubung.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+              examples:
+                sehat:
+                  value:
+                    status: 200
+                    success: true
+                    message: API dan database terhubung
+                    requestId: req-health-001
+        '500':
+          $ref: '#/components/responses/DatabaseError'
+
+components:
+  parameters:
+    AbsensiId:
+      name: id
+      in: path
+      required: true
+      description: ID record absensi berupa bilangan bulat positif.
+      schema:
+        type: integer
+        minimum: 1
+      example: 1
+    NimQuery:
+      name: nim
+      in: query
+      required: false
+      description: Filter berdasarkan NIM. Jika dikirim, nilainya tidak boleh kosong.
+      schema:
+        type: string
+        minLength: 1
+      example: "240160221022"
+    StatusQuery:
+      name: status
+      in: query
+      required: false
+      description: Filter berdasarkan status kehadiran.
+      schema:
+        $ref: '#/components/schemas/StatusAbsensi'
+      example: Hadir
+    TanggalQuery:
+      name: tanggal
+      in: query
+      required: false
+      description: Filter berdasarkan tanggal absensi dengan format YYYY-MM-DD.
+      schema:
+        type: string
+        format: date
+      example: "2026-12-20"
+  responses:
+    DatabaseError:
+      description: Terjadi kegagalan internal atau koneksi database.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            databaseGagal:
+              value:
+                status: 500
+                success: false
+                message: Terjadi kesalahan pada server
+                code: DATABASE_ERROR
+                details:
+                  message: Layanan tidak dapat memproses permintaan
+                requestId: req-server-001
+  schemas:
+    StatusAbsensi:
+      type: string
+      description: Status kehadiran mahasiswa.
+      enum: [Hadir, Izin, Sakit, Alpa]
+    Absensi:
+      type: object
+      additionalProperties: false
+      required: [id, nim, namaMahasiswa, tanggal, status]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 1
+        nim:
+          type: string
+          example: "240160221022"
+        namaMahasiswa:
+          type: string
+          minLength: 1
+          example: Marsya Nurdrianti
+        tanggal:
+          type: string
+          format: date
+          example: "2026-12-20"
+        waktuMasuk:
+          type: string
+          pattern: '^(?:[01]\d|2[0-3]):[0-5]\d$'
+          description: Waktu lokal dengan format HH:mm.
+          example: "08:00"
+        status:
+          $ref: '#/components/schemas/StatusAbsensi'
+        keterangan:
+          type: string
+          example: Hadir tepat waktu
+    AbsensiCreate:
+      type: object
+      additionalProperties: false
+      required: [nim, namaMahasiswa, tanggal, status]
+      properties:
+        nim:
+          type: string
+          minLength: 1
+          example: "990000001"
+        namaMahasiswa:
+          type: string
+          minLength: 1
+          example: Mahasiswa Uji Postman
+        tanggal:
+          type: string
+          format: date
+          example: "2026-12-20"
+        waktuMasuk:
+          type: string
+          pattern: '^(?:[01]\d|2[0-3]):[0-5]\d$'
+          example: "08:00"
+        status:
+          $ref: '#/components/schemas/StatusAbsensi'
+        keterangan:
+          type: string
+          example: Data uji collection
+    AbsensiUpdate:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusAbsensi'
+    AbsensiListResponse:
+      type: object
+      required: [status, success, message, data]
+      properties:
+        status:
+          type: integer
+          const: 200
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Absensi'
+        requestId:
+          type: string
+    AbsensiItemResponse:
+      type: object
+      required: [status, success, message, data]
+      properties:
+        status:
+          type: integer
+          enum: [200, 201]
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/Absensi'
+        requestId:
+          type: string
+    HealthResponse:
+      type: object
+      required: [status, success, message]
+      properties:
+        status:
+          type: integer
+          const: 200
+        success:
+          type: boolean
+          const: true
+        message:
+          type: string
+        requestId:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [status, success, message, code, details, requestId]
+      properties:
+        status:
+          type: integer
+          enum: [400, 404, 500]
+        success:
+          type: boolean
+          const: false
+        message:
+          type: string
+        code:
+          type: string
+          enum: [VALIDATION_ERROR, NOT_FOUND, DATABASE_ERROR, INTERNAL_ERROR]
+        details:
+          type: object
+          description: Rincian aman terkait kesalahan; tidak boleh memuat SQL atau stack trace.
+          additionalProperties: true
+        requestId:
+          type: string
+          description: ID korelasi untuk menelusuri request pada log server.

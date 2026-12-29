@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "Absensi Test Suite — Marsya Nurdrianti (240160221022)",
+    "description": "Koleksi Postman untuk 3 endpoint utama API Absensi (GET /api/absensi, GET /api/absensi/:id, POST /api/absensi) beserta kasus positif, negatif, dan kontrak error.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "absensiId", "value": "1" },
+    { "key": "testNim", "value": "TEST-POSTMAN-001" }
+  ],
+  "item": [
+    {
+      "name": "GET /api/absensi",
+      "item": [
+        {
+          "name": "Positif - Daftar absensi",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('success=true & data array', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data).to.be.an('array'); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 1 - Filter status tidak valid",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi?status=Libur" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));",
+            "const body = pm.response.json();",
+            "pm.test('VALIDATION_ERROR & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('VALIDATION_ERROR'); pm.expect(body.requestId).to.be.a('string'); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 2 - Filter tanggal tidak valid",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi?tanggal=bukan-tanggal" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));",
+            "const body = pm.response.json();",
+            "pm.test('VALIDATION_ERROR & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('VALIDATION_ERROR'); pm.expect(body.requestId).to.be.a('string'); });"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "GET /api/absensi/:id",
+      "item": [
+        {
+          "name": "Positif - Detail absensi",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi/{{absensiId}}" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "const body = pm.response.json();",
+            "pm.test('success=true & id cocok', () => { pm.expect(body.success).to.eql(true); pm.expect(String(body.data.id)).to.eql(String(pm.variables.get('absensiId'))); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 1 - ID bukan angka",
+          "request": { "method": "GET", "header": [{ "key": "x-request-id", "value": "test-contract-001" }], "url": "{{baseUrl}}/api/absensi/bukan-angka" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));",
+            "const body = pm.response.json();",
+            "pm.test('VALIDATION_ERROR & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('VALIDATION_ERROR'); pm.expect(body.requestId).to.eql('test-contract-001'); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 2 - ID tidak tersedia",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi/987654321" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 404', () => pm.response.to.have.status(404));",
+            "const body = pm.response.json();",
+            "pm.test('NOT_FOUND & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('NOT_FOUND'); pm.expect(body.requestId).to.be.a('string'); });"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "POST /api/absensi",
+      "item": [
+        {
+          "name": "Positif - Tambah absensi valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nim\":\"{{testNim}}\",\"namaMahasiswa\":\"Mahasiswa Test Suite\",\"tanggal\":\"2026-12-20\",\"waktuMasuk\":\"08:00\",\"status\":\"Hadir\",\"keterangan\":\"Data khusus pengujian\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 201', () => pm.response.to.have.status(201));",
+            "const body = pm.response.json();",
+            "pm.test('success=true & data.id tersedia', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.id).to.be.a('number'); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 1 - Tanpa NIM",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"namaMahasiswa\":\"Mahasiswa Tanpa NIM\",\"tanggal\":\"2026-12-20\",\"status\":\"Hadir\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));",
+            "const body = pm.response.json();",
+            "pm.test('VALIDATION_ERROR & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('VALIDATION_ERROR'); pm.expect(body.requestId).to.be.a('string'); });"
+          ]}}]
+        },
+        {
+          "name": "Negatif 2 - Status tidak valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nim\":\"TEST-INVALID-STATUS\",\"namaMahasiswa\":\"Mahasiswa Test\",\"tanggal\":\"2026-12-20\",\"status\":\"Libur\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 400', () => pm.response.to.have.status(400));",
+            "const body = pm.response.json();",
+            "pm.test('VALIDATION_ERROR & requestId', () => { pm.expect(body.success).to.eql(false); pm.expect(body.code).to.eql('VALIDATION_ERROR'); pm.expect(body.requestId).to.be.a('string'); });"
+          ]}}]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "latihan-individu-pertemuan-12",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Latihan individu Pertemuan 12 (Error Handling, Logging, dan Konfigurasi) — contoh terisolasi domain buku sesuai modul dosen, menggunakan Node.js built-in tanpa dependency eksternal.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test": "node --experimental-strip-types --test test-latihan-12.ts"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "author": "Marsya Nurdrianti (240160221022)"
+}

@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Absensi Kelompok 4 — Peta Kasus Uji (Pertemuan 13)",
+    "description": "Koleksi Postman Kelompok 4 (Dadika Yudiana, Faatin Ashri, Marsya Nurdrianti) untuk Sistem Informasi Absensi Mahasiswa sesuai README Pertemuan 13.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "absensiId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /api/health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('Status 200 saat DB aktif', () => pm.response.to.have.status(200));",
+            "pm.test('success=true', () => pm.expect(pm.response.json().success).to.eql(true));"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "GET /api/absensi",
+      "item": [
+        { "name": "Positif - Daftar absensi", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi" } },
+        { "name": "Negatif 1 - Filter status=BOLOS", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi?status=BOLOS" } },
+        { "name": "Negatif 2 - Filter nim kosong", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi?nim=" } }
+      ]
+    },
+    {
+      "name": "GET /api/absensi/:id",
+      "item": [
+        { "name": "Positif - Detail absensi", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi/{{absensiId}}" } },
+        { "name": "Negatif 1 - ID abc", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi/abc" } },
+        { "name": "Negatif 2 - ID 99999999 tidak ada", "request": { "method": "GET", "url": "{{baseUrl}}/api/absensi/99999999" } }
+      ]
+    },
+    {
+      "name": "POST /api/absensi",
+      "item": [
+        {
+          "name": "Positif - Create absensi valid",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nim\":\"990000001\",\"namaMahasiswa\":\"Mahasiswa Uji\",\"tanggal\":\"2026-12-20\",\"waktuMasuk\":\"08:00\",\"status\":\"Hadir\",\"keterangan\":\"Data uji kelompok\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          }
+        },
+        {
+          "name": "Negatif 1 - NIM berupa angka",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nim\":12345,\"namaMahasiswa\":\"Mahasiswa Uji\",\"tanggal\":\"2026-12-20\",\"status\":\"Hadir\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          }
+        },
+        {
+          "name": "Negatif 2 - Status BOLOS",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nim\":\"990000002\",\"namaMahasiswa\":\"Mahasiswa Uji\",\"tanggal\":\"2026-12-20\",\"status\":\"BOLOS\"}" },
+            "url": "{{baseUrl}}/api/absensi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /api/absensi/:id",
+      "item": [
+        {
+          "name": "Positif - Update status menjadi Izin",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"Izin\"}" },
+            "url": "{{baseUrl}}/api/absensi/{{absensiId}}"
+          }
+        },
+        {
+          "name": "Negatif 1 - ID abc",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"Izin\"}" },
+            "url": "{{baseUrl}}/api/absensi/abc"
+          }
+        },
+        {
+          "name": "Negatif 2 - Status BOLOS",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"BOLOS\"}" },
+            "url": "{{baseUrl}}/api/absensi/{{absensiId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DELETE /api/absensi/:id",
+      "item": [
+        { "name": "Positif - Hapus ID uji", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/absensi/{{absensiId}}" } },
+        { "name": "Negatif 1 - ID abc", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/absensi/abc" } },
+        { "name": "Negatif 2 - ID 99999999 tidak ada", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/absensi/99999999" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  nama         String
+  email        String        @unique
+  nim          String?       @unique
+  passwordHash String
+  role         String        @default("MAHASISWA")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sesiDibuat   SesiAbsensi[] @relation("SesiCreatedBy")
+  absensi      Absensi[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model SesiAbsensi {
+  id              Int       @id @default(autoincrement())
+  judul           String
+  deskripsi       String?
+  tanggal         DateTime
+  waktuMulai      DateTime
+  waktuSelesai    DateTime
+  status          String    @default("DRAFT")
+  createdByUserId Int
+  createdBy       User      @relation("SesiCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  absensi         Absensi[]
+
+  @@index([createdByUserId])
+  @@index([status, tanggal])
+  @@map("sesi_absensi")
+}
+
+model Absensi {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  user            User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sesiAbsensiId   Int
+  sesiAbsensi     SesiAbsensi @relation(fields: [sesiAbsensiId], references: [id], onDelete: Restrict)
+  status          String      @default("HADIR")
+  keterangan      String?
+  waktuPencatatan DateTime    @default(now())
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@unique([userId, sesiAbsensiId])
+  @@index([sesiAbsensiId])
+  @@index([status])
+  @@map("absensi")
+}
