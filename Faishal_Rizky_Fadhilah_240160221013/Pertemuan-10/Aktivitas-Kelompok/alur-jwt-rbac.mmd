@@ -1,0 +1,6 @@
+flowchart LR
+    C["Client"] -->|"Authorization: Bearer <jwt>"| A["requireAuth<br/>(verifikasi signature HS256 & exp)"]
+    A -- "Tidak ada / rusak / expired" --> U["401 Unauthorized"]
+    A -- "Valid (req.user terisi)" --> R["requireRole(...allowedRoles)"]
+    R -- "Role tidak cocok" --> F["403 Forbidden"]
+    R -- "Role diizinkan" --> H["Controller Endpoint"]

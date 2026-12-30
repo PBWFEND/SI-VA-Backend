@@ -17,3 +17,14 @@ model Mahasiswa {
   @@map("mahasiswa")
 }
 
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  email        String   @unique
+  nim          String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}
+

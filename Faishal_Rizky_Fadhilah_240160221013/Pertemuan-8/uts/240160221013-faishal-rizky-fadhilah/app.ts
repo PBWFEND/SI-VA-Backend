@@ -2,6 +2,7 @@ import express, { type Request, type Response, type NextFunction } from "express
 import { prisma } from "./src/config/client.ts";
 import { NotFoundError, ConflictError } from "./src/service/mahasiswa.service.ts";
 import mahasiswaRouter from "./src/routes/mahasiswa.routes.ts";
+import authRouter from "./src/routes/auth.routes.ts";
 
 const app = express();
 app.disable("x-powered-by");
@@ -37,7 +38,10 @@ app.get("/api/health", async (_req: Request, res: Response) => {
 // 3. Registrasi Router Resource Mahasiswa dengan prefix /mahasiswa
 app.use("/mahasiswa", mahasiswaRouter);
 
-// 4. Middleware 404: Menangani request ke URL/endpoint yang tidak terdaftar
+// 4. Registrasi Router Authentication dengan prefix /auth (Pertemuan 9)
+app.use("/auth", authRouter);
+
+// 5. Middleware 404: Menangani request ke URL/endpoint yang tidak terdaftar
 app.use((_req: Request, res: Response) => {
   return res.status(404).json({
     success: false,
@@ -45,7 +49,7 @@ app.use((_req: Request, res: Response) => {
   });
 });
 
-// 5. Global Error Handler: Menangani error yang didelegasikan dari controller / middleware
+// 6. Global Error Handler: Menangani error yang didelegasikan dari controller / middleware
 app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
   if (res.headersSent) {
     return next(err);

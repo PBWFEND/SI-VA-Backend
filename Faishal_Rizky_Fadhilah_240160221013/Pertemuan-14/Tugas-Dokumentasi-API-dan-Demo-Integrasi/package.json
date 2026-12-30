@@ -1,0 +1,11 @@
+{
+  "name": "tugas-14-dokumentasi-api",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --experimental-strip-types server.ts",
+    "client": "node --experimental-strip-types client.ts",
+    "test": "node --test --experimental-strip-types tests/unit/dokumen.test.ts tests/integration/integrasi.test.ts"
+  }
+}

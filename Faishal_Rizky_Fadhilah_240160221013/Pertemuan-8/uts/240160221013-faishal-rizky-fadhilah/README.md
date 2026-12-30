@@ -522,6 +522,154 @@ Berikut adalah beberapa contoh pengujian negatif yang menghasilkan respon `400 B
 
 ---
 
+## Pengembangan Pertemuan 9 — Authentication (Register, Login, Password Hashing)
+
+Mulai Pertemuan 9, proyek ini diperluas dengan fitur **Authentication** tanpa mengubah perilaku endpoint CRUD `Mahasiswa` yang sudah ada. Fitur JWT, *refresh token*, *role*, dan *authorization* belum ditambahkan karena merupakan cakupan Pertemuan 10.
+
+### 1. Model Prisma `Pengguna` & Migration
+
+Model baru ditambahkan pada `prisma/schema.prisma` tanpa mengubah model `Mahasiswa`:
+
+```prisma
+model Pengguna {
+  id           Int      @id @default(autoincrement())
+  nama         String
+  email        String   @unique
+  nim          String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  @@map("pengguna")
+}
+```
+
+Migration yang tersedia:
+- `20261031090506_init_mahasiswa` (Pertemuan 8 — dipertahankan utuh)
+- `20261230053936_add_pengguna` (Pertemuan 9 — tabel `pengguna`, unique index `pengguna_email_key` & `pengguna_nim_key`)
+
+Menjalankan migration dan generate client:
+```bash
+npx prisma migrate dev
+npx prisma generate
+```
+
+### 2. Mekanisme Password Hashing (`node:crypto`)
+
+Implementasi berada di `src/service/auth.service.ts` menggunakan modul bawaan Node.js `node:crypto` (tanpa dependency eksternal):
+- **Salt acak:** `randomBytes(16)` (16 byte / 32 karakter hex unik per akun).
+- **Derivasi kunci:** `scrypt` asynchronous dengan panjang derived key `64` byte (128 karakter hex).
+- **Format penyimpanan:** `scrypt$<salt-hex>$<derived-key-hex>`.
+- **Verifikasi:** Validasi format hash terlebih dahulu, lalu perbandingan buffer menggunakan `timingSafeEqual` setelah memastikan panjang buffer sama. Hash rusak/tidak valid gagal secara aman (`false`).
+- **Keamanan data:** Password asli maupun `passwordHash` tidak pernah disimpan di log dan tidak pernah dikembalikan pada response API.
+
+### 3. Endpoint Authentication
+
+| Method | Endpoint | Deskripsi | Status Code |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/auth/register` | Registrasi akun pengguna baru | `201`, `400`, `409`, `500` |
+| `POST` | `/auth/login` | Verifikasi kredensial pengguna | `200`, `400`, `401`, `500` |
+
+### 4. Validasi Input
+- **Body:** Wajib berupa objek JSON (bukan `null` atau array).
+- **`POST /auth/register`:**
+  - `nama`: `string` non-kosong setelah `trim`.
+  - `email`: `string` berformat email valid (dinormalisasi ke huruf kecil + `trim`).
+  - `nim`: `string` tepat 12 digit angka (`/^\d{12}$/`).
+  - `password`: `string` minimal 8 karakter.
+- **`POST /auth/login`:**
+  - `email`: `string` berformat email valid.
+  - `password`: `string` non-kosong (tidak menerapkan aturan minimal 8 karakter pada login).
+
+### 5. Contoh Request dan Response Aman
+
+#### Register (`POST /auth/register`)
+```bash
+curl -i -X POST http://localhost:3008/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nama": "Faishal Rizky Fadhilah",
+    "email": "faishal@example.com",
+    "nim": "240160221013",
+    "password": "ContohPassword123"
+  }'
+```
+*Respons `201 Created` (tanpa `password` / `passwordHash`):*
+```json
+{
+  "success": true,
+  "message": "Akun berhasil dibuat",
+  "data": {
+    "id": 1,
+    "nama": "Faishal Rizky Fadhilah",
+    "email": "faishal@example.com",
+    "nim": "240160221013",
+    "createdAt": "2026-12-30T06:52:47.000Z"
+  }
+}
+```
+*Respons `409 Conflict` (email atau NIM duplikat):*
+```json
+{
+  "success": false,
+  "message": "Email atau NIM sudah terdaftar"
+}
+```
+
+#### Login (`POST /auth/login`)
+```bash
+curl -i -X POST http://localhost:3008/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "faishal@example.com",
+    "password": "ContohPassword123"
+  }'
+```
+*Respons `200 OK` (tanpa `password` / `passwordHash` / token):*
+```json
+{
+  "success": true,
+  "message": "Login berhasil",
+  "data": {
+    "id": 1,
+    "nama": "Faishal Rizky Fadhilah",
+    "email": "faishal@example.com",
+    "nim": "240160221013",
+    "createdAt": "2026-12-30T06:52:47.000Z"
+  }
+}
+```
+*Respons `401 Unauthorized` (pesan identik untuk email tidak ditemukan maupun password salah):*
+```json
+{
+  "success": false,
+  "message": "Email atau password tidak sesuai"
+}
+```
+
+### 6. Menjalankan Pengujian Otomatis Permanen (P9)
+
+Proyek menyediakan test suite permanen berbasis modul bawaan Node.js (`node:test` dan `node:assert/strict`) pada `tests/auth.test.ts`:
+
+```bash
+npx tsc --noEmit
+node --test --experimental-strip-types tests/auth.test.ts
+```
+
+Hasil pengujian aktual:
+- **`npx tsc --noEmit`:** Lulus (exit code `0`, 0 error).
+- **`node --test --experimental-strip-types tests/auth.test.ts`:** `tests 14 | suites 4 | pass 14 | fail 0` (mencakup password hashing `scrypt` + salt acak, verifikasi format hash tersimpan di DB, register `201`/`400`/`409`, body kosong/null, login `200`/`400`/`401`, konsistensi pesan login gagal, keamanan response tanpa `password`/`passwordHash`/`token`, serta regresi `GET /api/health` dan CRUD `/mahasiswa`). Data akun uji dibersihkan otomatis setelah pengujian selesai.
+
+### 7. Catatan Penggunaan AI (§20)
+
+Dalam pengerjaan Pertemuan 9, asisten AI digunakan untuk:
+- Membantu melakukan audit kesiapan proyek Pertemuan 8 terhadap materi resmi Pertemuan 9.
+- Membantu menyusun kerangka implementasi `auth.service.ts` (`randomBytes`, `scrypt`, `timingSafeEqual`), `auth.controller.ts`, `auth.routes.ts`, serta test suite `tests/auth.test.ts` sesuai referensi kode dosen.
+- Membantu menyusun draf dokumentasi Markdown (README, tabel proses, dan diagram sequence Mermaid).
+
+Seluruh kode dan dokumentasi diverifikasi dengan menjalankan `npx prisma validate`, `npx prisma generate`, `npx tsc --noEmit`, dan pengujian aktual `tests/auth.test.ts`. Tidak ada password nyata, file `.env`, secret, maupun database pribadi yang dikirim ke AI.
+
+---
+
 ## Lisensi
 
 Proyek ini dibuat untuk keperluan akademik Evaluasi Tengah Semester (UTS) Praktikum Backend Web Development 2026. Hak cipta dilindungi oleh lisensi ISC.

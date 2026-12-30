@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    container_name: si-va-backend-p15
+    environment:
+      NODE_ENV: production
+      PORT: "3015"
+      DATABASE_URL: ${DATABASE_URL:-file:./prisma/dev.db}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      BATAS_TUTUP_MS: "5000"
+    ports:
+      - "3015:3015"
+    restart: unless-stopped

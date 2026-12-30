@@ -1,0 +1,10 @@
+{
+  "name": "tugas-12-ketahanan-operasional",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --experimental-strip-types server.ts",
+    "test": "node --test --experimental-strip-types tests/resilience.test.ts"
+  }
+}

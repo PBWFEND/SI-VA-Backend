@@ -1,0 +1,9 @@
+{
+  "name": "tugas-13-test-suite",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test --experimental-strip-types tests/unit/validasi.test.ts tests/integration/buku.test.ts"
+  }
+}

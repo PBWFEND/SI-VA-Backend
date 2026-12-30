@@ -1,0 +1,22 @@
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Generated Prisma Client
+generated/
+/generated/
+prisma/generated/
+
+# Local SQLite database
+prisma/*.db
+prisma/*.db-journal
+*.db
+*.db-journal
+
+# Logs & OS files
+*.log
+.DS_Store

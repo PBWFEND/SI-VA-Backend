@@ -1,0 +1,11 @@
+{
+  "name": "tugas-10-jwt-authorization",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node --experimental-strip-types server.ts",
+    "test": "node --test --experimental-strip-types tests/jwt-auth.test.ts",
+    "typecheck": "node ../../../Pertemuan-8/uts/240160221013-faishal-rizky-fadhilah/node_modules/typescript/bin/tsc --noEmit"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "si-va-backend-uas-mahasiswa",
+  "version": "1.0.0",
+  "description": "Final Project UAS Backend: REST API Manajemen Data Mahasiswa dengan Authentication JWT, RBAC, Prisma ORM, dan SQLite",
+  "main": "dist/server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "dev": "node --watch --experimental-strip-types server.ts",
+    "test": "node --test --experimental-strip-types tests/unit/*.test.ts tests/integration/*.test.ts"
+  },
+  "author": "Faishal Rizky Fadhilah",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0"
+  },
+  "overrides": {
+    "@prisma/adapter-better-sqlite3": {
+      "better-sqlite3": "$better-sqlite3"
+    }
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.2",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,20 @@
+flowchart TD
+    subgraph Register ["Alur Registrasi (POST /auth/register)"]
+        R1["Client kirim JSON<br/>{nama, email, nim, password}"] --> R2{"Validasi body, nama,<br/>email, nim (12 digit),<br/>password (>= 8)"}
+        R2 -- Gagal --> R3["400 Bad Request<br/>{success: false, errors}"]
+        R2 -- Lulus --> R4["Normalisasi nama, email, nim"]
+        R4 --> R5["randomBytes(16) -> salt<br/>scrypt(password, salt, 64) -> key"]
+        R5 --> R6["prisma.pengguna.create()<br/>simpan scrypt$salt$key"]
+        R6 -- "P2002 (Duplikat email/nim)" --> R7["409 Conflict<br/>Email atau NIM sudah terdaftar"]
+        R6 -- Sukses --> R8["201 Created<br/>Profil publik (tanpa passwordHash)"]
+    end
+
+    subgraph Login ["Alur Login (POST /auth/login)"]
+        L1["Client kirim JSON<br/>{email, password}"] --> L2{"Validasi body, email,<br/>password non-kosong"}
+        L2 -- Gagal --> L3["400 Bad Request<br/>{success: false, errors}"]
+        L2 -- Lulus --> L4["prisma.pengguna.findUnique()<br/>berdasarkan email"]
+        L4 -- Tidak ditemukan --> L5["401 Unauthorized<br/>Email atau password tidak sesuai"]
+        L4 -- Ditemukan --> L6["Validasi format hash &<br/>scrypt + timingSafeEqual"]
+        L6 -- Tidak cocok / rusak --> L5
+        L6 -- Cocok --> L7["200 OK<br/>Profil publik (tanpa passwordHash/token)"]
+    end

@@ -1,0 +1,12 @@
+{
+  "name": "tugas-15-finalisasi-deployment",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node ../../../Pertemuan-8/uts/240160221013-faishal-rizky-fadhilah/node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "preflight": "node --experimental-strip-types scripts/preflight.ts",
+    "test": "node --test --experimental-strip-types tests/unit/konfigurasi.test.ts tests/unit/kesiapan.test.ts tests/integration/deploy.test.ts"
+  }
+}

@@ -1,0 +1,55 @@
+sequenceDiagram
+    actor Client
+    participant Ctrl as auth.controller.ts
+    participant Svc as auth.service.ts
+    participant Crypto as node:crypto
+    participant DB as SQLite (Prisma)
+
+    Note over Client,DB: Registrasi (POST /auth/register)
+    Client->>Ctrl: POST /auth/register {nama, email, nim, password}
+    Ctrl->>Ctrl: Validasi body, nama, email, nim (12 digit), password (>= 8)
+    alt Validasi gagal
+        Ctrl-->>Client: 400 Bad Request {success: false, errors}
+    else Validasi lulus
+        Ctrl->>Svc: buatAkun({nama, email, nim, password})
+        Svc->>Crypto: randomBytes(16) -> salt
+        Svc->>Crypto: scrypt(password, salt, 64) -> derivedKey
+        Svc->>Svc: Gabungkan "scrypt$<salt-hex>$<derived-key-hex>"
+        Svc->>DB: prisma.pengguna.create(..., select profil publik)
+        alt Duplikat email atau nim (P2002)
+            DB-->>Svc: Prisma Error P2002
+            Svc-->>Ctrl: throw ConflictError (409)
+            Ctrl-->>Client: 409 Conflict (error handler app.ts)
+        else Berhasil
+            DB-->>Svc: {id, nama, email, nim, createdAt}
+            Svc-->>Ctrl: ProfilPublik (tanpa passwordHash)
+            Ctrl-->>Client: 201 Created {success: true, data}
+        end
+    end
+
+    Note over Client,DB: Login (POST /auth/login)
+    Client->>Ctrl: POST /auth/login {email, password}
+    Ctrl->>Ctrl: Validasi body, email, password (non-kosong)
+    alt Validasi gagal
+        Ctrl-->>Client: 400 Bad Request {success: false, errors}
+    else Validasi lulus
+        Ctrl->>Svc: autentikasi(email, password)
+        Svc->>DB: prisma.pengguna.findUnique({where: {email}})
+        alt Pengguna tidak ditemukan
+            DB-->>Svc: null
+            Svc-->>Ctrl: null
+            Ctrl-->>Client: 401 Unauthorized "Email atau password tidak sesuai"
+        else Pengguna ditemukan
+            DB-->>Svc: {id, nama, email, nim, passwordHash, createdAt}
+            Svc->>Svc: Validasi format & split "scrypt$<salt>$<key>"
+            Svc->>Crypto: scrypt(password, salt, 64) -> actualKey
+            Svc->>Crypto: timingSafeEqual(actualKey, expectedKey)
+            alt Password salah atau hash tidak valid
+                Svc-->>Ctrl: null
+                Ctrl-->>Client: 401 Unauthorized "Email atau password tidak sesuai"
+            else Password cocok
+                Svc-->>Ctrl: ProfilPublik (tanpa passwordHash)
+                Ctrl-->>Client: 200 OK {success: true, data}
+            end
+        end
+    end

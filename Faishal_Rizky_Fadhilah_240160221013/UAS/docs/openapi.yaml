@@ -1,0 +1,388 @@
+openapi: 3.1.0
+info:
+  title: REST API Manajemen Data Mahasiswa (UAS SI-VA-Backend)
+  version: 1.0.0
+  description: |
+    Final Project UAS Backend oleh **Faishal Rizky Fadhilah** (NIM `240160221013`, Kelas SI-VA).
+    Menyediakan autentikasi berbasis JWT HS256, otorisasi RBAC (`user`, `staf`, `admin`),
+    serta operasi CRUD data Mahasiswa menggunakan Express 5, TypeScript, Prisma ORM v7, dan SQLite.
+servers:
+  - url: http://localhost:3000
+    description: Server pengembangan lokal
+tags:
+  - name: System
+    description: Informasi layanan, health check, dan kesiapan database
+  - name: Auth
+    description: Registrasi pengguna dan login JWT
+  - name: Mahasiswa
+    description: Manajemen data mahasiswa (dilindungi JWT dan RBAC)
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: Informasi layanan API
+      responses:
+        "200":
+          description: Metadata layanan berhasil diambil
+  /health:
+    get:
+      tags: [System]
+      summary: Liveness check server
+      responses:
+        "200":
+          description: Server aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  status: { type: string, example: ok }
+                  uptimeSec: { type: integer, example: 12 }
+  /ready:
+    get:
+      tags: [System]
+      summary: Readiness check termasuk koneksi database
+      responses:
+        "200":
+          description: Server dan database siap menerima request
+        "503":
+          description: Database tidak siap
+  /openapi.yaml:
+    get:
+      tags: [System]
+      summary: Mengambil spesifikasi OpenAPI 3.1 dalam format YAML
+      responses:
+        "200":
+          description: Dokumen YAML OpenAPI
+  /docs:
+    get:
+      tags: [System]
+      summary: Halaman HTML ringkasan dokumentasi API
+      responses:
+        "200":
+          description: Halaman dokumentasi HTML
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi pengguna baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: Pengguna berhasil didaftarkan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login pengguna dan penerbitan JWT HS256
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "429":
+          $ref: "#/components/responses/RateLimitExceeded"
+  /api/mahasiswa:
+    get:
+      tags: [Mahasiswa]
+      summary: Mengambil daftar seluruh mahasiswa dengan filter opsional
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: prodi
+          in: query
+          required: false
+          schema: { type: string }
+          description: Filter berdasarkan program studi
+        - name: angkatan
+          in: query
+          required: false
+          schema: { type: string, pattern: "^\\d{4}$" }
+          description: Filter berdasarkan tahun angkatan (4 digit)
+      responses:
+        "200":
+          description: Daftar mahasiswa berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Mahasiswa"
+                  total: { type: integer }
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags: [Mahasiswa]
+      summary: Menambahkan data mahasiswa baru (role admin atau staf)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMahasiswaRequest"
+      responses:
+        "201":
+          description: Data mahasiswa berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  message: { type: string }
+                  data:
+                    $ref: "#/components/schemas/Mahasiswa"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+  /api/mahasiswa/{nim}:
+    get:
+      tags: [Mahasiswa]
+      summary: Mengambil detail satu mahasiswa berdasarkan NIM
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/NimParam"
+      responses:
+        "200":
+          description: Data mahasiswa ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    $ref: "#/components/schemas/Mahasiswa"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    patch:
+      tags: [Mahasiswa]
+      summary: Memperbarui sebagian data mahasiswa (role admin atau staf)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/NimParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMahasiswaRequest"
+      responses:
+        "200":
+          description: Data mahasiswa berhasil diperbarui
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+    delete:
+      tags: [Mahasiswa]
+      summary: Menghapus data mahasiswa berdasarkan NIM (role admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/NimParam"
+      responses:
+        "204":
+          description: Data mahasiswa berhasil dihapus
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "403":
+          $ref: "#/components/responses/ForbiddenError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    NimParam:
+      name: nim
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^\\d{12}$"
+      description: NIM mahasiswa (12 digit angka)
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [nama, email, nim, password]
+      properties:
+        nama: { type: string, example: "Faishal Rizky Fadhilah" }
+        email: { type: string, format: email, example: "faishal@example.com" }
+        nim: { type: string, pattern: "^\\d{12}$", example: "240160221013" }
+        password: { type: string, minLength: 8, example: "rahasia123" }
+        role:
+          type: string
+          enum: [user, staf, admin]
+          default: user
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: "faishal@example.com" }
+        password: { type: string, example: "rahasia123" }
+    PublicUser:
+      type: object
+      properties:
+        id: { type: integer }
+        nama: { type: string }
+        email: { type: string }
+        nim: { type: string }
+        role: { type: string, enum: [user, staf, admin] }
+        createdAt: { type: string, format: date-time }
+    UserResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data:
+          $ref: "#/components/schemas/PublicUser"
+    LoginResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data:
+          type: object
+          properties:
+            accessToken: { type: string }
+            tokenType: { type: string, example: Bearer }
+            user:
+              $ref: "#/components/schemas/PublicUser"
+    Mahasiswa:
+      type: object
+      properties:
+        id: { type: integer }
+        nim: { type: string, example: "240160221013" }
+        nama: { type: string, example: "Faishal Rizky Fadhilah" }
+        prodi: { type: string, example: "Informatika" }
+        angkatan: { type: integer, example: 2024 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CreateMahasiswaRequest:
+      type: object
+      required: [nim, nama, prodi, angkatan]
+      properties:
+        nim: { type: string, pattern: "^\\d{12}$", example: "240160221099" }
+        nama: { type: string, example: "Mahasiswa Uji" }
+        prodi: { type: string, example: "Sistem Informasi" }
+        angkatan: { type: integer, minimum: 2000, example: 2024 }
+    UpdateMahasiswaRequest:
+      type: object
+      properties:
+        nama: { type: string }
+        prodi: { type: string }
+        angkatan: { type: integer, minimum: 2000 }
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        code: { type: string, example: VALIDATION_ERROR }
+        message: { type: string }
+        details:
+          type: array
+          items: { type: string }
+        requestId: { type: string }
+  responses:
+    ValidationError:
+      description: Input tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    UnauthorizedError:
+      description: Autentikasi gagal atau token tidak valid/kedaluwarsa
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ForbiddenError:
+      description: Role pengguna tidak memiliki izin
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFoundError:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ConflictError:
+      description: Data unik sudah terdaftar
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    PayloadTooLarge:
+      description: Ukuran body melebihi batas 10kb
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    RateLimitExceeded:
+      description: Melebihi batas laju permintaan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalError:
+      description: Kesalahan internal server
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
