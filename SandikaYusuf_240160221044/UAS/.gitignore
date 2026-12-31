@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+prisma/*.db
+prisma/*.db-journal
+prisma/dev.db
+prisma/generated/
+generated/
+coverage/
+.tmp-test/
+*.log
