@@ -1,0 +1,334 @@
+
+openapi: 3.0.3
+
+info:
+  title: API Sistem Informasi Perpustakaan
+  version: 1.0.0
+  description: |
+    API backend untuk mengelola data buku perpustakaan
+    dengan autentikasi JWT.
+    Dibuat sebagai Final Project UAS mata kuliah
+    Pemrograman Berbasis Web Back End.
+
+servers:
+  - url: http://localhost:3016
+    description: Development lokal
+
+tags:
+  - name: Health
+    description: Pemeriksaan kondisi service
+  - name: Auth
+    description: Registrasi dan autentikasi pengguna
+  - name: Buku
+    description: Pengelolaan data buku perpustakaan
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Data yang dikirim tidak valid
+        details:
+          type: array
+          items:
+            type: string
+          example:
+            - judul wajib diisi
+        requestId:
+          type: string
+          example: req-123456
+
+    BukuInput:
+      type: object
+      required:
+        - judul
+        - penulis
+      properties:
+        judul:
+          type: string
+          maxLength: 150
+          example: Clean Code
+        penulis:
+          type: string
+          maxLength: 100
+          example: Robert C. Martin
+        penerbit:
+          type: string
+          maxLength: 100
+          example: Prentice Hall
+        tahunTerbit:
+          type: integer
+          nullable: true
+          minimum: 1900
+          maximum: 2100
+          example: 2008
+        stok:
+          type: integer
+          minimum: 0
+          default: 0
+          example: 3
+
+    BukuUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        judul:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Clean Code Edisi Terbaru
+        penulis:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Robert C. Martin
+        penerbit:
+          type: string
+          maxLength: 100
+          example: Prentice Hall
+        tahunTerbit:
+          type: integer
+          nullable: true
+          minimum: 1900
+          maximum: 2100
+          example: 2008
+        stok:
+          type: integer
+          minimum: 0
+          example: 5
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Cek liveness service
+      responses:
+        '200':
+          description: Service hidup
+
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Cek kesiapan service termasuk database
+      responses:
+        '200':
+          description: Service siap
+        '503':
+          description: Service belum siap
+
+  /api/auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Registrasi pengguna baru
+      description: User pertama otomatis menjadi admin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nama
+                - email
+                - password
+              properties:
+                nama:
+                  type: string
+                  example: Admin Perpustakaan
+                email:
+                  type: string
+                  format: email
+                  example: admin@perpus.local
+                password:
+                  type: string
+                  format: password
+                  example: rahasia123
+      responses:
+        '201':
+          description: Registrasi berhasil
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Email sudah terdaftar
+
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login pengguna
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: admin@perpus.local
+                password:
+                  type: string
+                  format: password
+                  example: rahasia123
+      responses:
+        '200':
+          description: Login berhasil
+        '400':
+          description: Input tidak valid
+        '401':
+          description: Kredensial salah
+
+  /api/auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Mendapatkan profil pengguna saat ini
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profil pengguna berhasil diperoleh
+        '401':
+          description: Tidak terautentikasi
+
+  /api/buku:
+    get:
+      tags:
+        - Buku
+      summary: Mendapatkan daftar buku
+      parameters:
+        - in: query
+          name: judul
+          schema:
+            type: string
+          description: Filter judul secara parsial dan case-insensitive
+      responses:
+        '200':
+          description: Daftar buku berhasil diperoleh
+
+    post:
+      tags:
+        - Buku
+      summary: Menambahkan buku baru (admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuInput'
+      responses:
+        '201':
+          description: Buku berhasil dibuat
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Belum login
+        '403':
+          description: Pengguna bukan admin
+        '409':
+          description: Buku duplikat
+
+  /api/buku/{id}:
+    get:
+      tags:
+        - Buku
+      summary: Mendapatkan detail buku
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Detail buku berhasil diperoleh
+        '400':
+          description: ID tidak valid
+        '404':
+          description: Buku tidak ditemukan
+
+    patch:
+      tags:
+        - Buku
+      summary: Memperbarui data buku (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BukuUpdate'
+      responses:
+        '200':
+          description: Buku berhasil diperbarui
+        '400':
+          description: Input tidak valid
+        '401':
+          description: Belum login
+        '403':
+          description: Pengguna bukan admin
+        '404':
+          description: Buku tidak ditemukan
+
+    delete:
+      tags:
+        - Buku
+      summary: Menghapus buku (admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Buku berhasil dihapus
+        '401':
+          description: Belum login
+        '403':
+          description: Pengguna bukan admin
+        '404':
+          description: Buku tidak ditemukan
