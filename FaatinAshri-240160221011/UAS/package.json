@@ -1,0 +1,30 @@
+{
+  "name": "sistem-informasi-perpustakaan-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Final Project UAS - API Sistem Informasi Perpustakaan",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "start:dev": "node --experimental-strip-types --env-file-if-exists=.env server.ts",
+    "test": "node --experimental-strip-types --test tests/unit/konfigurasi.test.ts tests/unit/validasi.test.ts tests/integration/app.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.3.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}
