@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+*.log
+data/
+*.db
+*.db-journal
+generated/
+
+.env.test
