@@ -1,0 +1,35 @@
+{
+  "name": "uas-api-perpustakaan",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "start:dev": "node --experimental-strip-types server.ts",
+    "preflight": "node --experimental-strip-types scripts/preflight.ts",
+    "test": "node --env-file=.env.test --experimental-strip-types --test tests/unit/configurasi.test.ts tests/unit/kesiapan.test.ts tests/integration/deploy.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "pretest": "node --experimental-strip-types scripts/prepare-test-db.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.2",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2"
+  }
+}
