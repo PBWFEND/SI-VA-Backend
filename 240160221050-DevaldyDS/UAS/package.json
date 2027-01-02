@@ -1,0 +1,38 @@
+{
+  "name": "rest-api-manajemen-buku-uas",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "start:dev": "tsx server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\" && tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "preflight": "node --import tsx scripts/preflight.ts",
+    "seed": "node --import tsx prisma/seed.ts",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "test": "node --import tsx --test tests/unit/validasi.test.ts tests/unit/openapi.test.ts tests/unit/env-kesiapan.test.ts tests/integration/buku.test.ts tests/integration/docs.test.ts tests/integration/ready-persistensi.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.5",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.15.30",
+    "prisma": "^6.19.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

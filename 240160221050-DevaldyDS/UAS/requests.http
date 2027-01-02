@@ -1,0 +1,126 @@
+@baseUrl = http://localhost:3008
+@adminEmail = admin@example.com
+@adminPassword = PasswordAdmin123!
+@mhsEmail = mhs@example.com
+@mhsPassword = PasswordMhs123!
+
+### 1. Liveness
+GET {{baseUrl}}/health
+
+### 2. Readiness
+GET {{baseUrl}}/ready
+
+### 3. OpenAPI 3.1 JSON
+GET {{baseUrl}}/openapi.json
+
+### 4. Login Admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+### 5. Login Mahasiswa
+# @name loginMhs
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{mhsEmail}}",
+  "password": "{{mhsPassword}}"
+}
+
+### 6. Tambah buku (Admin -> 201)
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@mhsToken = {{loginMhs.response.body.data.accessToken}}
+
+# @name buatBuku
+POST {{baseUrl}}/buku
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "judul": "Clean Architecture",
+  "penulis": "Robert C. Martin",
+  "tahun": 2017,
+  "stok": 4
+}
+
+### 7. Daftar seluruh buku (200)
+GET {{baseUrl}}/buku
+Authorization: Bearer {{mhsToken}}
+
+### 8. Filter minStok=1 (200)
+GET {{baseUrl}}/buku?minStok=1
+Authorization: Bearer {{mhsToken}}
+
+### 9. Detail buku (200)
+@bukuId = {{buatBuku.response.body.data.id}}
+GET {{baseUrl}}/buku/{{bukuId}}
+Authorization: Bearer {{mhsToken}}
+
+### 10. Update buku (Admin -> 200)
+PATCH {{baseUrl}}/buku/{{bukuId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stok": 10
+}
+
+### 11. Hapus buku (Admin -> 204)
+DELETE {{baseUrl}}/buku/{{bukuId}}
+Authorization: Bearer {{adminToken}}
+
+### N1. Tanpa token (401)
+GET {{baseUrl}}/buku
+
+### N2. Mahasiswa tambah buku (403)
+POST {{baseUrl}}/buku
+Authorization: Bearer {{mhsToken}}
+Content-Type: application/json
+
+{
+  "judul": "Akses Ditolak",
+  "penulis": "Penguji",
+  "tahun": 2024,
+  "stok": 1
+}
+
+### N3. Validasi gagal (400)
+POST {{baseUrl}}/buku
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "judul": "AB",
+  "penulis": "X",
+  "tahun": 900,
+  "stok": -1
+}
+
+### N4. ID invalid (400)
+GET {{baseUrl}}/buku/abc
+Authorization: Bearer {{mhsToken}}
+
+### N5. Buku tidak ditemukan (404)
+GET {{baseUrl}}/buku/999999
+Authorization: Bearer {{mhsToken}}
+
+### N6. Duplikat judul + penulis (409)
+POST {{baseUrl}}/buku
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "judul": "Clean Code",
+  "penulis": "Robert C. Martin",
+  "tahun": 2008,
+  "stok": 5
+}
+
+### N7. Endpoint tidak ada (404)
+GET {{baseUrl}}/tidak-ada
