@@ -1,28 +1,4 @@
-# Aturan bawaan repository
 __pycache__/
 REKAP-UTS-Pertemuan-08.md
 REKAP-TUGAS-IDENTIK-UTS.md
 .DS_Store
-
-# Abaikan semua folder node_modules di folder manapun
-**/node_modules/
-node_modules/
-
-# Abaikan file env di folder manapun
-**/.env
-.env
-
-# Abaikan database SQLite
-**/*.db
-*.db
-*.db-journal
-
-# Abaikan folder Postman
-postman/
-.postman/
-
-# Abaikan semua variasi file environment
-**/.env.*
-
-# Tetap izinkan file contoh environment
-!**/.env.example
